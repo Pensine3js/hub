@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Fils de l'Eau — Jean-Baptiste et l'héritage baptiste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#d3a84a;--b:#3b9ac9;--bg:#050a12;--text:#b9c6d2;--hi:#f6f2e4;--dim:#6b7f92}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:rgba(255,255,255,.2)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;padding:0;transition:.3s}
+#dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
+.scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
+.scene.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.scene.in .card{opacity:1;transform:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--text);margin-bottom:12px}
+.card p em{color:var(--hi);font-style:normal;border-bottom:1px dotted var(--a)}
+.card small,.note{display:block;font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:10px}
+.ctl{margin:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.ctl label b{color:var(--hi);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--a);box-shadow:0 0 14px var(--a);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--a);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--hi);font-size:13px;font-weight:500;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:var(--a)}
+.btn.on{background:var(--a);color:#050810;border-color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;transition:.2s}
+.chip:hover{border-color:var(--a);color:#fff}
+.chip.on{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:var(--a);color:#fff}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:var(--text);min-height:56px}
+.out .big{display:block;font-size:26px;font-weight:700;color:var(--hi);letter-spacing:-.01em;line-height:1.2}
+.out .mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.src{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.5}
+.src a{color:var(--text)}
+.nogl .card{opacity:1;transform:none;background:rgba(7,10,20,.95)}
+.nogl .scene{min-height:auto;padding:30px 7vw}
+@media (max-width:820px){
+  .scene,.scene.r{align-items:flex-end;justify-content:center;padding:90px 14px 5vh}
+  .card{padding:18px 18px}
+  #dots{right:6px}
+  .ttl{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+.range-l{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px}
+.dots3{display:flex;gap:8px;margin:10px 0 2px}.dots3 i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--b);background:transparent;transition:.4s}.dots3 i.on{background:var(--b);box-shadow:0 0 12px var(--b)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header class="top"><a class="back" href="index.html">← La Pensine</a><span class="ttl">Les Fils de l'Eau · Jean-Baptiste &amp; l'héritage baptiste</span></header>
+<nav id="dots"></nav>
+
+<section class="scene l" data-t="Les sources"><div class="card">
+  <div class="eyebrow">01 · Avant Jean</div>
+  <h2>L'eau purifie depuis bien longtemps</h2>
+  <p>Se laver pour se rendre pur n'est pas une invention d'un seul mouvement. Plusieurs mondes anciens font de l'eau un lieu de <em>passage</em> entre l'impur et le pur. Clique sur un courant.</p>
+  <div class="chips" id="src"><button class="chip">Mésopotamie</button><button class="chip">Judée</button><button class="chip">Monde iranien</button></div>
+  <div class="out"><span class="big" id="srcout"></span><span class="mono" id="srcinfo" style="display:block;margin-top:6px;line-height:1.5"></span></div>
+</div></section>
+
+<section class="scene r" data-t="Jean"><div class="card">
+  <div class="eyebrow">02 · Jean-Baptiste</div>
+  <h2>Une voix sur le Jourdain, trois récits</h2>
+  <p>Au Iᵉʳ siècle, un prédicateur invite à se plonger dans l'eau en signe de changement de vie. Les sources qui parlent de lui ne mettent pas toutes l'accent au même endroit. Choisis un récit, puis plonge.</p>
+  <div class="chips" id="acc"><button class="chip">Évangiles</button><button class="chip">Flavius Josèphe</button><button class="chip">Mandéens</button></div>
+  <div class="out"><span class="big" id="accout"></span><span class="mono" id="accinfo" style="display:block;margin-top:6px;line-height:1.5"></span></div>
+  <button class="btn" id="splash">💧 Plonger</button>
+</div></section>
+
+<section class="scene l" data-t="Les courants"><div class="card">
+  <div class="eyebrow">03 · Des courants baptistes</div>
+  <h2>Du même fleuve, plusieurs rivières</h2>
+  <p>Autour de Jean et du rite de l'immersion, plusieurs courants se sont formés. Voici une carte simplifiée. Les traits pleins sont des liens bien attestés ; en pointillé, ce que les chercheurs discutent encore.</p>
+  <button class="btn" id="hyp">Montrer les hypothèses débattues</button>
+  <div class="chips" id="gr"></div>
+  <div class="out"><span class="big" id="grout"></span><span class="mono" id="grinfo" style="display:block;margin-top:6px;line-height:1.5"></span></div>
+</div></section>
+
+<section class="scene r" data-t="Les Mandéens"><div class="card">
+  <div class="eyebrow">04 · Les Mandéens aujourd'hui</div>
+  <h2>« Connaissance » et eau courante</h2>
+  <p>Les Mandéens (du mot <em>manda</em>, « connaissance ») vivent surtout autour des fleuves du sud de l'Irak et du Khouzistan, et en diaspora. Pour eux, Yahya, c'est-à-dire Jean, est le dernier et le plus grand prophète. Leur baptême, la <em>masbuta</em>, se fait dans une eau vive, appelée <em>yardna</em> (« Jourdain »).</p>
+  <button class="btn" id="dip">▶ Immerger</button>
+  <div class="dots3" id="dd"><i></i><i></i><i></i></div>
+  <div class="out"><span class="mono" id="dipout"></span></div>
+  <small>Entre 60 000 et 100 000 personnes dans le monde selon les estimations.</small>
+</div></section>
+
+<section class="scene l" data-t="Les origines"><div class="card">
+  <div class="eyebrow">05 · D'où vient le Mandéisme ?</div>
+  <h2>Lumière, ténèbres… et quatre hypothèses</h2>
+  <p>Les spécialistes ne s'accordent pas sur les origines des Mandéens. Chaque hypothèse donne un poids différent aux trois sources. Change de point de vue et regarde le courant se rééquilibrer.</p>
+  <div class="chips" id="hy"></div>
+  <div class="out"><span class="big" id="hyout"></span><span class="mono" id="hyinfo" style="display:block;margin-top:6px;line-height:1.5"></span></div>
+</div></section>
+
+<section class="scene r" data-t="Deux ruptures"><div class="card">
+  <div class="eyebrow">06 · Deux figures de rupture</div>
+  <h2>Pourquoi ces deux noms comptent</h2>
+  <p>Zarathoustra et Jean-Baptiste n'appartiennent pas à la même histoire, mais chacun a fait basculer le sens du sacré. Compare-les, puis rapproche leurs histoires.</p>
+  <div class="chips" id="two"><button class="chip">Zarathoustra</button><button class="chip">Jean-Baptiste</button></div>
+  <div class="out"><span class="mono" id="twoout" style="display:block;line-height:1.55;color:var(--text)"></span></div>
+  <div class="ctl"><label>Rapprocher les deux histoires <b id="brv"></b></label><input type="range" id="br" min="0" max="100" value="0"></div>
+  <div class="src">Repères : Encyclopædia Britannica (Mandaeanism), Encyclopedia.com (Mandaean religion), synthèses académiques sur les origines des Mandéens. Les datations restent débattues.</div>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ═════════ kit commun (scènes 3D liées au défilement) ═════════ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { a: new THREE.Color(css('--a')), b: new THREE.Color(css('--b')) };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+const canvas = $('#gl');
+let renderer = null, composer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(css('--bg'));
+scene.fog = new THREE.FogExp2(css('--bg'), 0.016);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+scene.add(new THREE.AmbientLight('#9db0e8', 0.55));
+const keyLight = new THREE.DirectionalLight('#ffffff', 0.9); keyLight.position.set(4, 8, 6); scene.add(keyLight);
+
+function canvasTex(draw, s = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex((g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+function glow(color, size = 1, op = .8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }));
+  s.scale.setScalar(size); return s;
+}
+function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cur = null;
+  sp.set = t => {
+    if (sp.userData.cur === t) return; sp.userData.cur = t;
+    g.font = `600 ${px}px Outfit, sans-serif`;
+    const w = Math.ceil(g.measureText(t).width) + 40; c.width = w; c.height = Math.ceil(px * 1.6);
+    g.font = `600 ${px}px Outfit, sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.fillText(t, w / 2, c.height / 2 + 2);
+    tex.dispose(); tex.needsUpdate = true; sp.scale.set(w / px * .5 * scale, c.height / px * .5 * scale, 1);
+  };
+  sp.set(text); return sp;
+}
+
+/* fond d'étoiles */
+{
+  const N = 900, p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(40 + Math.random() * 90); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: .8, color: '#7d8cc0', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scene.add(stars); scene.userData.stars = stars;
+}
+
+if (renderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  composer.addPass(new OutputPass());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+}
+
+/* souris, picking */
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pickAt(e, objs) {
+  m2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m2, camera); return ray.intersectObjects(objs, false)[0];
+}
+
+/* scènes */
+const SC = []; let cur = 0;
+function addScene({ cam = [0, 0, 10], look = [0, 0, 0], build }) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const o = { g, cam: new V3(...cam), look: new V3(...look), k: 0, i: SC.length, api: {} };
+  o.api = build(g, o) || {}; g.traverse(x => { x.frustumCulled = false; }); SC.push(o); return o;
+}
+
+/* petits outils d'interface */
+function bind(id, fn, ev = 'input') { const el = document.getElementById(id); el.addEventListener(ev, () => fn(+el.value, el)); fn(+el.value, el); return el; }
+function chips(containerId, fn, startIdx = 0) {
+  const box = document.getElementById(containerId), bs = $$('.chip', box);
+  bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v ?? i, b, i); }));
+  if (bs[startIdx]) bs[startIdx].click();
+}
+let NOW = 0;
+let _ac = null;
+function audio() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); } if (_ac && _ac.state === 'suspended') _ac.resume(); return _ac; }
+function noiseBuffer(ac, sec = 2) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+/* boucle */
+function start() {
+  const secs = $$('.scene');
+  const dots = $('#dots');
+  secs.forEach((s, i) => { const b = document.createElement('button'); b.title = s.dataset.t || ''; b.setAttribute('aria-label', s.dataset.t || 'scène ' + (i + 1)); b.onclick = () => s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); dots.appendChild(b); });
+  const setCur = i => { cur = i; $$('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setCur(secs.indexOf(e.target)); } }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .12 });
+  secs.forEach(s => { io.observe(s); io2.observe(s); });
+  setCur(0);
+  if (!renderer) return;
+  secs.forEach(s => s.classList.add('in'));
+  const resize = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock(), look = new V3(), tp = new V3();
+  let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
+    const right = secs[cur] && secs[cur].classList.contains('r');
+    ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
+    oy = lerp(oy, narrow ? .2 * H : 0, 1 - Math.exp(-dt * 3));
+    camera.setViewOffset(W, H, ox, oy, W, H);
+    tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
+    camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    SC.forEach(o => {
+      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
+      o.g.visible = o.k > .02;
+      if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
+    });
+    scene.userData.stars.rotation.y += dt * .006;
+    composer.render();
+  }
+  frame();
+}
+
+const GOLD = '#d3a84a', BLUE = '#3b9ac9', PURP = '#9a7bd0', TEAL = '#4fd1c5';
+
+/* aide : filets de particules qui coulent le long de courbes */
+function flows(g, defs) {
+  const S = defs.map(d => {
+    const N = d.n || 130, P = new Float32Array(N * 3), off = new Float32Array(N), sd = new Float32Array(N * 2);
+    for (let i = 0; i < N; i++) { off[i] = Math.random(); sd[i * 2] = rnd(-1, 1); sd[i * 2 + 1] = rnd(-1, 1); }
+    const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: d.size || .4, color: d.color, transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pts.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.add(pts);
+    if (!d.noTube) g.add(new THREE.Mesh(new THREE.TubeGeometry(d.curve, 60, d.tube || .03, 6, false), new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: .22, depthWrite: false })));
+    return { d, N, P, off, sd, pts, w: 1, vis: true };
+  });
+  return { S, update(t) {
+    S.forEach(s => {
+      const vis = s.vis ? Math.round(s.N * s.w) : 0, sp = s.d.speed || .07, wd = s.d.width || .22 * (.4 + s.w);
+      for (let i = 0; i < s.N; i++) {
+        if (i >= vis) { s.P[i * 3 + 1] = 999; continue; }
+        const u = (s.off[i] + t * sp) % 1, p = s.d.curve.getPointAt(u);
+        s.P[i * 3] = p.x; s.P[i * 3 + 1] = p.y + s.sd[i * 2] * wd; s.P[i * 3 + 2] = p.z + s.sd[i * 2 + 1] * wd;
+      }
+      s.pts.geometry.attributes.position.needsUpdate = true;
+    });
+  } };
+}
+const cv = pts => new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)));
+
+/* ───────── 01 · sources ───────── */
+const SRC = [
+  ['Mésopotamie', 'Les rites d\'ablution y sont très anciens (Sumer, Akkad, Babylone). Certains chercheurs y voient l\'un des terreaux des mouvements baptistes de la région.', GOLD],
+  ['Judée', 'Dans le judaïsme du Second Temple, on se purifie par immersion dans un bain rituel, le mikvé. Jean s\'inscrit dans ce monde-là.', BLUE],
+  ['Monde iranien', 'L\'eau y est une réalité sacrée qu\'il ne faut pas souiller ; la purification par l\'eau et par le feu y est centrale.', TEAL]
+];
+let srcI = 0;
+addScene({ cam: [0, 0, 27], look: [0, 0, 0], build(g) {
+  const tail = [[-1.5, 1], [1.5, 0], [5, -.3], [9, -.2]];
+  const mk = (y0, y1, c) => cv([[-9, y0, 0], [-5, y1, 0], ...tail.map(t => [t[0], t[1], 0])]);
+  const F = flows(g, [{ curve: mk(3.6, 3.1, 0), color: GOLD, n: 140 }, { curve: mk(0, .2, 0), color: BLUE, n: 140 }, { curve: mk(-3.6, -3.1, 0), color: TEAL, n: 140 }]);
+  [['Mésopotamie', 3.6, GOLD], ['Judée', 0, BLUE], ['Monde iranien', -3.6, TEAL]].forEach(([n, y, c]) => { const l = makeLabel(n, { px: 52, color: c, scale: .8 }); l.position.set(-7.4, y + 1.1, 0); g.add(l); });
+  const le = makeLabel('l\'eau qui purifie', { px: 56, color: '#f6f2e4', scale: .85 }); le.position.set(6.4, 1.3, 0); g.add(le);
+  const hg = glow('#8fd0ff', 6, .25); hg.position.set(8, -.2, 0); g.add(hg);
+  return { update(t) { F.S.forEach((s, i) => { s.w = i === srcI ? 1 : .4; s.pts.material.opacity = i === srcI ? 1 : .45; }); F.update(t); } };
+} });
+chips('src', (v, b, i) => { srcI = i; $('#srcout').textContent = SRC[i][0]; $('#srcinfo').textContent = SRC[i][1]; });
+
+/* ───────── 02 · Jean : ondes + trois récits ───────── */
+const ACC = [
+  ['Selon les Évangiles', 'Un prédicateur dans le désert appelle au repentir et baptise dans le Jourdain, y compris Jésus. Il est ensuite exécuté sur ordre d\'Hérode Antipas.', GOLD],
+  ['Selon Flavius Josèphe', 'L\'historien juif du Iᵉʳ s. décrit un homme de bien qui exhorte à la vertu et au baptême. Hérode, craignant son influence, le fait mettre à mort.', '#e9e9ff'],
+  ['Selon les Mandéens', 'Yahya est le plus grand et dernier prophète, maître du baptême. Les Mandéens ne reconnaissent pas Jésus comme messie.', BLUE]
+];
+let accI = 0; const drops = [];
+addScene({ cam: [0, 7, 20], look: [0, 0, 0], build(g) {
+  const nx = 84, nz = 54, N = nx * nz, P = new Float32Array(N * 3), C = new Float32Array(N * 3), X = new Float32Array(N), Z = new Float32Array(N);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const k = i * nz + j; X[k] = -9 + i * 18 / (nx - 1); Z[k] = -6 + j * 12 / (nz - 1); }
+  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .42, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); pts.geometry.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.add(pts);
+  const col = glow('#ffffff', 5, .35); g.add(col); const tc = new THREE.Color(), base = new THREE.Color('#2a6fa0');
+  let auto = 0;
+  return { update(t, dt) {
+    auto -= dt; if (auto < 0) { drops.push({ t0: t, x: rnd(-1, 1), z: rnd(-1, 1) }); auto = 5; }
+    while (drops.length && t - drops[0].t0 > 7) drops.shift();
+    tc.set(ACC[accI][2]);
+    for (let k = 0; k < N; k++) {
+      let y = Math.sin(X[k] * .5 + t * .8) * .06 + Math.sin(Z[k] * .7 - t * .6) * .05, a = 0;
+      for (const d of drops) { const r = Math.hypot(X[k] - d.x, Z[k] - d.z), age = t - d.t0, f = r - age * 2.3; if (f < 0 && f > -4) { const e = Math.exp(r * -.16) * (1 + f * .25); y += Math.sin(f * 3.2) * .9 * e; a += Math.abs(e); } }
+      P[k * 3] = X[k]; P[k * 3 + 1] = y; P[k * 3 + 2] = Z[k];
+      const b = .25 + Math.min(a, 1.2) * 1.1; C[k * 3] = lerp(base.r, tc.r, Math.min(a, 1)) * b; C[k * 3 + 1] = lerp(base.g, tc.g, Math.min(a, 1)) * b; C[k * 3 + 2] = lerp(base.b, tc.b, Math.min(a, 1)) * b;
+    }
+    pts.geometry.attributes.position.needsUpdate = true; pts.geometry.attributes.color.needsUpdate = true;
+    const last = drops[drops.length - 1]; if (last) { const age = t - last.t0; col.position.set(last.x, 1.5 + age * 1.5, last.z); col.material.opacity = Math.max(0, .5 - age * .4); col.material.color.set(ACC[accI][2]); }
+  } };
+} });
+chips('acc', (v, b, i) => { accI = i; $('#accout').textContent = ACC[i][0]; $('#accinfo').textContent = ACC[i][1]; });
+$('#splash').onclick = () => drops.push({ t0: NOW, x: 0, z: 0 });
+
+/* ───────── 03 · graphe des courants ───────── */
+const GR = [
+  ['Jean-Baptiste', 'Iᵉʳ siècle', 'Prédicateur juif qui baptise au bord du Jourdain. Cité par les Évangiles et par l\'historien Flavius Josèphe.', [-6, 0], GOLD, null],
+  ['Christianisme', 'Iᵉʳ siècle', 'Selon les Évangiles, Jésus est baptisé par Jean. Le baptême devient le rite d\'entrée dans la communauté chrétienne.', [2.5, 3.6], '#ffb3c6', 0],
+  ['Elchasaïtes', 'début IIᵉ s.', 'Groupe judéo-chrétien baptiste. Selon le Codex de Cologne, Mani aurait grandi dans une communauté de ce type.', [1.5, .4], '#c9a8ff', 0],
+  ['Manichéisme', 'IIIᵉ s.', 'Religion fondée par Mani dans l\'Empire sassanide : dualisme entre lumière et ténèbres, très missionnaire.', [7, .4], '#d9a8ff', 2],
+  ['Mandéisme', 'IIᵉ–IIIᵉ s. (débattu)', 'Communauté gnostique baptiste de Mésopotamie qui vénère Yahya (Jean). Ses origines sont discutées : Judée, Mésopotamie, ou les deux.', [2.5, -3.2], BLUE, 0],
+  ['Sabéens', 'VIIᵉ s. et après', 'Nom que le monde musulman donne aux Mandéens : une identification discutée mais décisive pour leur statut de « gens du Livre ».', [7.5, -3.2], '#7fe3d8', 4],
+  ['Monde iranien', 'hypothèse', 'Le dualisme lumière/ténèbres des Mandéens ressemble à celui du monde iranien. Certains chercheurs y voient une influence, d\'autres un terreau gnostique commun.', [-1.5, -5.8], TEAL, 'hyp']
+];
+let grI = 0, hypOn = false;
+$('#gr').innerHTML = GR.map((n, i) => `<button class="chip" data-v="${i}">${n[0]}</button>`).join('');
+addScene({ cam: [0, -.6, 27], look: [0, -.6, 0], build(g) {
+  const P = GR.map(n => new V3(n[3][0], n[3][1], 0)), links = [], nodes = [];
+  GR.forEach((n, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 18), new THREE.MeshStandardMaterial({ color: n[4], emissive: n[4], emissiveIntensity: .65 })); m.position.copy(P[i]); g.add(m); m.add(glow(n[4], 2.2, .3));
+    const l = makeLabel(n[0], { px: 52, color: n[4], scale: .8 }); l.position.set(0, -.95, 0); m.add(l); nodes.push(m);
+    if (n[5] !== null && n[5] !== 'hyp') links.push([n[5], i]);
+  });
+  const mkC = (a, b) => { const mid = new V3().lerpVectors(a, b, .5); mid.y += (b.x - a.x) * .1 * Math.sign(b.y - a.y || 1) * .6; return new THREE.QuadraticBezierCurve3(a, mid, b); };
+  const F = flows(g, links.map(([a, b]) => ({ curve: mkC(P[a], P[b]), color: GR[b][4], n: 70, size: .3, speed: .09, width: .08 })));
+  const hc = mkC(P[6], P[4]), hl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(hc.getPoints(40)), new THREE.LineDashedMaterial({ color: TEAL, dashSize: .25, gapSize: .2, transparent: true, opacity: .9 })); hl.computeLineDistances(); g.add(hl);
+  const hf = flows(g, [{ curve: hc, color: TEAL, n: 40, size: .28, speed: .08, width: .05, noTube: true }]);
+  return { update(t) {
+    hl.visible = hypOn; hf.S[0].vis = hypOn; nodes[6].visible = hypOn; nodes[6].children.forEach(c => c.visible = hypOn);
+    nodes.forEach((m, i) => m.scale.setScalar(lerp(m.scale.x, i === grI ? 1.5 : 1, .15)));
+    F.update(t); hf.update(t);
+  } };
+} });
+function grUI() { const n = GR[grI]; $('#grout').textContent = n[0]; $('#grinfo').textContent = n[1] + ' — ' + n[2]; }
+chips('gr', v => { grI = +v; if (grI === 6 && !hypOn) { hypOn = true; $('#hyp').classList.add('on'); $('#hyp').textContent = 'Masquer les hypothèses débattues'; } grUI(); });
+$('#hyp').onclick = e => { hypOn = !hypOn; e.currentTarget.classList.toggle('on', hypOn); e.currentTarget.textContent = hypOn ? 'Masquer les hypothèses débattues' : 'Montrer les hypothèses débattues'; if (!hypOn && grI === 6) { $$('#gr .chip')[0].click(); } };
+
+/* ───────── 04 · masbuta (immersions) ───────── */
+let dips = 0, dipT = -1;
+addScene({ cam: [0, 2.5, 18], look: [0, .6, 0], build(g) {
+  const nx = 70, nz = 40, N = nx * nz, P = new Float32Array(N * 3), C = new Float32Array(N * 3), X = new Float32Array(N), Z = new Float32Array(N);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const k = i * nz + j; X[k] = -9 + i * 18 / (nx - 1); Z[k] = -5 + j * 10 / (nz - 1); }
+  const wp = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .4, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  wp.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); wp.geometry.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.add(wp);
+  const fig = new THREE.Group(); g.add(fig);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.38, 1.3, 8, 16), new THREE.MeshStandardMaterial({ color: '#fff7dc', emissive: '#ffe9a8', emissiveIntensity: .8, roughness: .4 })); fig.add(body);
+  const halo = glow('#ffe7a3', 5, .3); fig.add(halo);
+  const lab = makeLabel('yardna · eau vive', { px: 44, color: '#9fd4ee', scale: .7 }); lab.position.set(-3.6, 1.2, 0); g.add(lab);
+  const fl = makeLabel('lumière de l\'âme', { px: 44, color: '#ffe7a3', scale: .7 }); fl.position.set(0, 3.6, 0); g.add(fl);
+  let phase = 0;
+  return { update(t, dt) {
+    let target = 1.3;
+    if (dipT >= 0) { dipT += dt; const k = dipT / 2.4; if (k >= 1) { dipT = -1; } else target = 1.3 - Math.sin(k * Math.PI) * 2.3; }
+    fig.position.y = lerp(fig.position.y, target, 1 - Math.exp(-dt * 9)); const light = .25 + dips / 3 * .75;
+    halo.material.opacity = .15 + light * .55; halo.scale.setScalar(3 + light * 4); body.material.emissiveIntensity = .3 + light * 1.1;
+    const ph = t * 1.1, splash = dipT >= 0 ? Math.sin(dipT / 2.4 * Math.PI) : 0, belowK = fig.position.y < .2 ? 1 : 0;
+    for (let k = 0; k < N; k++) {
+      const r = Math.hypot(X[k], Z[k]); let y = Math.sin(X[k] * .6 + ph) * .1 + Math.sin(Z[k] * .9 - ph * .7) * .08;
+      const rr = (dipT >= 0 ? dipT * 2.6 : 0); if (dipT >= 0) { const f = r - rr; if (f < 0 && f > -3.5) y += Math.sin(f * 3.4) * .5 * Math.exp(-r * .18); }
+      P[k * 3] = X[k]; P[k * 3 + 1] = y; P[k * 3 + 2] = Z[k];
+      const b = .3 + Math.min(1, Math.abs(y) * 1.4) * .9 + Math.exp(-r * r * .05) * .35 * (.4 + light); C[k * 3] = .18 * b; C[k * 3 + 1] = .6 * b; C[k * 3 + 2] = 1 * b;
+    }
+    wp.geometry.attributes.position.needsUpdate = true; wp.geometry.attributes.color.needsUpdate = true;
+  } };
+} });
+$('#dip').onclick = () => {
+  if (dipT >= 0) return; if (dips >= 3) dips = 0;
+  dipT = 0; dips++; const ds = $$('#dd i'); ds.forEach((d, i) => d.classList.toggle('on', i < dips));
+  $('#dipout').textContent = dips < 3 ? 'Immersion ' + dips + ' sur 3 : l\'eau court, rien ne s\'y arrête.' : 'Les trois immersions sont faites. Le rite se poursuit par des onctions et un repas rituel, selon la tradition.';
+  $('#dip').textContent = dips >= 3 ? '↺ Recommencer' : '▶ Immerger encore';
+};
+$('#dipout').textContent = 'Clique pour immerger la silhouette de lumière.';
+
+/* ───────── 05 · quatre hypothèses d'origine ───────── */
+const HY = [
+  ['Racines judéennes', [1, .2, .1], 'Les Mandéens viennent de Judée ou de la vallée du Jourdain et ont migré vers l\'est (c\'est ce que racontent leurs propres textes tardifs).'],
+  ['Racines mésopotamiennes', [.25, 1, .15], 'La communauté serait en grande partie locale, héritière de très vieux rites d\'ablution du sud de l\'Irak.'],
+  ['Deux origines', [.85, .85, .15], 'Un groupe venu de Judée aurait rejoint des gnostiques déjà établis en Mésopotamie : deux courants qui fusionnent.'],
+  ['Influence iranienne', [.5, .5, 1], 'Le dualisme lumière/ténèbres devrait beaucoup aux idées du monde iranien. Hypothèse discutée, beaucoup la jugent trop forte.']
+];
+let hyI = 0;
+$('#hy').innerHTML = HY.map((h, i) => `<button class="chip" data-v="${i}">${h[0]}</button>`).join('');
+addScene({ cam: [0, 0, 27], look: [0, 0, 0], build(g) {
+  const tail = [[-1.5, .8], [1.5, 0], [5, -.2], [9, -.2]];
+  const mk = (y0, y1) => cv([[-9, y0, 0], [-5, y1, 0], ...tail.map(t => [t[0], t[1], 0])]);
+  const F = flows(g, [{ curve: mk(3.6, 3), color: BLUE, n: 160, size: .36 }, { curve: mk(0, .2), color: GOLD, n: 160, size: .36 }, { curve: mk(-3.6, -3), color: TEAL, n: 160, size: .36 }]);
+  [['Judée', 3.6, BLUE], ['Mésopotamie', 0, GOLD], ['Monde iranien', -3.6, TEAL]].forEach(([n, y, c]) => { const l = makeLabel(n, { px: 52, color: c, scale: .8 }); l.position.set(-7.4, y + 1.1, 0); g.add(l); });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.7, 32, 24), new THREE.MeshStandardMaterial({ color: '#cbe4ff', emissive: '#7fb4ff', emissiveIntensity: .8 })); core.position.set(3, -.1, 0); g.add(core); core.add(glow('#9fc4ff', 4.5, .4));
+  const lm = makeLabel('Mandéisme', { px: 60, color: '#e6f1ff', scale: .85 }); lm.position.set(3, -1.7, 0); g.add(lm);
+  return { update(t) { F.S.forEach((s, i) => { s.w = lerp(s.w, clamp(HY[hyI][1][i], .08, 1), .08); s.pts.material.opacity = .45 + HY[hyI][1][i] * .5; }); F.update(t); core.scale.setScalar(1 + .06 * Math.sin(t * 2)); } };
+} });
+chips('hy', v => { hyI = +v; $('#hyout').textContent = HY[hyI][0]; $('#hyinfo').textContent = HY[hyI][2]; });
+
+/* ───────── 06 · deux ruptures ───────── */
+const TW = [
+  'Zarathoustra : pour beaucoup d\'historiens, il fait de la morale une affaire personnelle. Un dieu de sagesse, le choix libre entre vérité et mensonge, et un monde qui avance vers un renouveau : une rupture avec les religions du rite seul.',
+  'Jean-Baptiste : il déplace le salut vers un acte personnel de repentir et d\'immersion, hors du Temple. Il lance un mouvement qui nourrit le christianisme naissant et plusieurs courants baptistes, dont celui des Mandéens.'
+];
+let twI = 0, bridge = 0;
+addScene({ cam: [0, 0, 25], look: [0, 0, 0], build(g) {
+  const mkStar = (x, c, name) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.8, 32, 24), new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, 0, 0); g.add(m); const h = glow(c, 7, .5); m.add(h); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, .03, 8, 80), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .6 })); m.add(ring); const l = makeLabel(name, { px: 56, color: c, scale: .9 }); l.position.set(0, -2.2, 0); m.add(l); return { m, h, ring }; };
+  const A = mkStar(-5.6, '#ffc94a', 'Zarathoustra'), B = mkStar(5.6, '#6fc2ff', 'Jean-Baptiste');
+  const arcs = [new THREE.QuadraticBezierCurve3(new V3(-5.6, 0, 0), new V3(0, 3.6, 0), new V3(5.6, 0, 0)), new THREE.QuadraticBezierCurve3(new V3(-5.6, 0, 0), new V3(0, -3.6, 0), new V3(5.6, 0, 0))];
+  const F = flows(g, arcs.map(c => ({ curve: c, color: '#ffffff', n: 140, size: .3, speed: .06, width: .1, noTube: true })));
+  const lb = makeLabel('des parallèles, pas une filiation prouvée', { px: 46, color: '#d8e6f4', scale: .8 }); lb.position.set(0, 0, 0); g.add(lb);
+  return { update(t, dt) {
+    [A, B].forEach((s, i) => { s.ring.rotation.x = t * (.5 + i * .2); s.ring.rotation.y = t * .3; s.m.scale.setScalar(i === twI ? 1.25 + Math.sin(t * 2.5) * .05 : 1); });
+    F.S.forEach(s => { s.w = bridge; s.pts.material.opacity = .3 + bridge * .7; }); F.update(t); lb.material.opacity = clamp((bridge - .6) * 2.5, 0, 1);
+  } };
+} });
+chips('two', (v, b, i) => { twI = i; $('#twoout').textContent = TW[i]; });
+bind('br', v => { bridge = v / 100; $('#brv').textContent = v < 5 ? 'séparées' : v < 60 ? 'des échos' : 'des parallèles'; });
+
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La phonologie — du souffle au sens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#8B95F5;--b:#22D3EE;--bg:#04060f;--text:#BCC5DC;--hi:#EEF2FF;--dim:#6b7599}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:rgba(255,255,255,.2)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;padding:0;transition:.3s}
+#dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
+.scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
+.scene.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.scene.in .card{opacity:1;transform:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--text);margin-bottom:12px}
+.card p em{color:var(--hi);font-style:normal;border-bottom:1px dotted var(--a)}
+.card small,.note{display:block;font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:10px}
+.ctl{margin:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.ctl label b{color:var(--hi);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--a);box-shadow:0 0 14px var(--a);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--a);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--hi);font-size:13px;font-weight:500;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:var(--a)}
+.btn.on{background:var(--a);color:#050810;border-color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;transition:.2s}
+.chip:hover{border-color:var(--a);color:#fff}
+.chip.on{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:var(--a);color:#fff}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:var(--text);min-height:56px}
+.out .big{display:block;font-size:26px;font-weight:700;color:var(--hi);letter-spacing:-.01em;line-height:1.2}
+.out .mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.src{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.5}
+.src a{color:var(--text)}
+.nogl .card{opacity:1;transform:none;background:rgba(7,10,20,.95)}
+.nogl .scene{min-height:auto;padding:30px 7vw}
+@media (max-width:820px){
+  .scene,.scene.r{align-items:flex-end;justify-content:center;padding:90px 14px 5vh}
+  .card{padding:18px 18px}
+  #dots{right:6px}
+  .ttl{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+.vow{font-family:'JetBrains Mono',monospace}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header class="top"><a class="back" href="index.html">← La Pensine</a><span class="ttl">Phonologie · du souffle au sens</span></header>
+<nav id="dots"></nav>
+
+<section class="scene l" data-t="Le signal"><div class="card">
+  <div class="eyebrow">01 · Le signal</div>
+  <h2>Parler, c'est d'abord faire trembler l'air</h2>
+  <p>Tes cordes vocales vibrent, l'air oscille. Plus ça vibre vite, plus le son est <em>aigu</em>. Mais la hauteur seule ne dit encore rien : on peut chanter n'importe quoi sur la même note.</p>
+  <div class="ctl"><label>Hauteur de la voix <b id="f0v">140 Hz</b></label><input type="range" id="f0" min="80" max="400" value="140"></div>
+  <button class="btn" id="play0">▶ Écouter cette note</button>
+  <small>Une voix d'homme parle autour de 100–130 Hz, une voix de femme autour de 200 Hz.</small>
+</div></section>
+
+<section class="scene r" data-t="Le tuyau"><div class="card">
+  <div class="eyebrow">02 · Le tuyau qui sculpte la voix</div>
+  <h2>Une voyelle, c'est un tuyau réglé</h2>
+  <p>Le son brut qui sort du larynx est le même pour toutes les voyelles. C'est la <em>forme de ta bouche</em> qui renforce certaines fréquences (les « formants »). Bouge les deux curseurs et écoute.</p>
+  <div class="ctl"><label>Bouche <b id="openv">presque fermée</b></label><input type="range" id="open" min="0" max="100" value="20"></div>
+  <div class="ctl"><label>Langue <b id="backv">vers l'avant</b></label><input type="range" id="back" min="0" max="100" value="0"></div>
+  <button class="btn" id="voice">▶ Faire résonner</button>
+  <div class="out"><span class="big vow" id="vowout">[i]</span><span class="mono" id="vowinfo"></span></div>
+  <small>Schéma simplifié : les valeurs des formants sont des moyennes approximatives.</small>
+</div></section>
+
+<section class="scene l" data-t="La gorge"><div class="card">
+  <div class="eyebrow">03 · Voisé ou non</div>
+  <h2>La gorge qui vibre… ou pas</h2>
+  <p>Mets la main sur ta gorge et prononce un long « sssss », puis « zzzzz ». Même position de langue, mais pour le « z » tes cordes vocales vibrent. Cette seule différence suffit à faire deux sons distincts.</p>
+  <div class="chips" id="pairs"><button class="chip" data-v="s/z">s / z</button><button class="chip" data-v="f/v">f / v</button><button class="chip" data-v="ch/j">ch / j</button></div>
+  <button class="btn" id="vtoggle">Cordes vocales : éteintes</button><button class="btn" id="play3">▶ Écouter</button>
+  <div class="out"><span class="big vow" id="v3out"></span><span class="mono" id="v3info"></span></div>
+</div></section>
+
+<section class="scene r" data-t="Les phonèmes"><div class="card">
+  <div class="eyebrow">04 · Le phonème</div>
+  <h2>Un seul son change, tout bascule</h2>
+  <p>Garde la fin du mot, <em>« ɛ̃ »</em>, et change uniquement le premier son. Chaque remplacement donne un autre mot. Un son qui peut faire basculer le sens s'appelle un <em>phonème</em>.</p>
+  <div class="chips" id="onsets"></div>
+  <div class="out"><span class="big" id="wordout"></span><span class="mono" id="wordinfo"></span></div>
+  <button class="btn" id="say">🔊 Dire le mot</button>
+</div></section>
+
+<section class="scene l" data-t="Les règles"><div class="card">
+  <div class="eyebrow">05 · Les règles</div>
+  <h2>Les sons s'arrangent entre eux</h2>
+  <p>Mets « in- » (le contraire) devant un mot : <em>possible</em> devient « im-possible », mais <em>visible</em> reste « in-visible ». Les sons voisins s'influencent pour que la bouche n'ait pas à faire de grand écart.</p>
+  <div class="chips" id="words"></div>
+  <div class="out"><span class="big" id="asout"></span><span class="mono" id="asinfo"></span></div>
+</div></section>
+
+<section class="scene r" data-t="Le système"><div class="card">
+  <div class="eyebrow">06 · Vue d'ensemble</div>
+  <h2>De l'onde au sens</h2>
+  <p>La phonologie est le maillon du milieu : elle décide quels sons <em>comptent</em> dans une langue, et lesquels ne sont que des variations sans importance. Clique sur chaque étape.</p>
+  <div class="chips" id="pipe"><button class="chip">Signal</button><button class="chip">Sons</button><button class="chip">Phonèmes</button><button class="chip">Sens</button></div>
+  <div class="out"><span class="big" id="pipeout"></span><span class="mono" id="pipeinfo"></span></div>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ═════════ kit commun (scènes 3D liées au défilement) ═════════ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { a: new THREE.Color(css('--a')), b: new THREE.Color(css('--b')) };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+const canvas = $('#gl');
+let renderer = null, composer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(css('--bg'));
+scene.fog = new THREE.FogExp2(css('--bg'), 0.016);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+scene.add(new THREE.AmbientLight('#9db0e8', 0.55));
+const keyLight = new THREE.DirectionalLight('#ffffff', 0.9); keyLight.position.set(4, 8, 6); scene.add(keyLight);
+
+function canvasTex(draw, s = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex((g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+function glow(color, size = 1, op = .8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }));
+  s.scale.setScalar(size); return s;
+}
+function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cur = null;
+  sp.set = t => {
+    if (sp.userData.cur === t) return; sp.userData.cur = t;
+    g.font = `600 ${px}px Outfit, sans-serif`;
+    const w = Math.ceil(g.measureText(t).width) + 40; c.width = w; c.height = Math.ceil(px * 1.6);
+    g.font = `600 ${px}px Outfit, sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.fillText(t, w / 2, c.height / 2 + 2);
+    tex.dispose(); tex.needsUpdate = true; sp.scale.set(w / px * .5 * scale, c.height / px * .5 * scale, 1);
+  };
+  sp.set(text); return sp;
+}
+
+/* fond d'étoiles */
+{
+  const N = 900, p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(40 + Math.random() * 90); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: .8, color: '#7d8cc0', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scene.add(stars); scene.userData.stars = stars;
+}
+
+if (renderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  composer.addPass(new OutputPass());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+}
+
+/* souris, picking */
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pickAt(e, objs) {
+  m2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m2, camera); return ray.intersectObjects(objs, false)[0];
+}
+
+/* scènes */
+const SC = []; let cur = 0;
+function addScene({ cam = [0, 0, 10], look = [0, 0, 0], build }) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const o = { g, cam: new V3(...cam), look: new V3(...look), k: 0, i: SC.length, api: {} };
+  o.api = build(g, o) || {}; g.traverse(x => { x.frustumCulled = false; }); SC.push(o); return o;
+}
+
+/* petits outils d'interface */
+function bind(id, fn, ev = 'input') { const el = document.getElementById(id); el.addEventListener(ev, () => fn(+el.value, el)); fn(+el.value, el); return el; }
+function chips(containerId, fn, startIdx = 0) {
+  const box = document.getElementById(containerId), bs = $$('.chip', box);
+  bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v ?? i, b, i); }));
+  if (bs[startIdx]) bs[startIdx].click();
+}
+let NOW = 0;
+let _ac = null;
+function audio() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); } if (_ac && _ac.state === 'suspended') _ac.resume(); return _ac; }
+function noiseBuffer(ac, sec = 2) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+/* boucle */
+function start() {
+  const secs = $$('.scene');
+  const dots = $('#dots');
+  secs.forEach((s, i) => { const b = document.createElement('button'); b.title = s.dataset.t || ''; b.setAttribute('aria-label', s.dataset.t || 'scène ' + (i + 1)); b.onclick = () => s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); dots.appendChild(b); });
+  const setCur = i => { cur = i; $$('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setCur(secs.indexOf(e.target)); } }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .12 });
+  secs.forEach(s => { io.observe(s); io2.observe(s); });
+  setCur(0);
+  if (!renderer) return;
+  secs.forEach(s => s.classList.add('in'));
+  const resize = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock(), look = new V3(), tp = new V3();
+  let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
+    const right = secs[cur] && secs[cur].classList.contains('r');
+    ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
+    oy = lerp(oy, narrow ? .2 * H : 0, 1 - Math.exp(-dt * 3));
+    camera.setViewOffset(W, H, ox, oy, W, H);
+    tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
+    camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    SC.forEach(o => {
+      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
+      o.g.visible = o.k > .02;
+      if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
+    });
+    scene.userData.stars.rotation.y += dt * .006;
+    composer.render();
+  }
+  frame();
+}
+
+
+/* ───────── 01 · signal ───────── */
+let f0 = 140;
+addScene({ cam: [0, .5, 14], look: [0, 0, 0], build(g) {
+  const N = 240, lines = [];
+  for (let k = 0; k < 6; k++) {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
+    const m = new THREE.LineBasicMaterial({ color: COL.a.clone().lerp(COL.b, k / 5), transparent: true, opacity: 1 - k * .15, blending: THREE.AdditiveBlending });
+    const l = new THREE.Line(geo, m); l.position.z = -k * .35; g.add(l); lines.push(l);
+  }
+  const orb = glow('#ffffff', 1.5, .9); g.add(orb);
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(-6, 0, 0), new V3(6, 0, 0)]), new THREE.LineBasicMaterial({ color: '#2a3358' })));
+  const yAt = (x, t, k = 0) => Math.sin(x * (f0 / 70) * .7 - t * 6 + k * .25) * 1.4 * Math.sin((x + 6) / 12 * Math.PI);
+  return { update(t) {
+    lines.forEach((l, k) => { const p = l.geometry.attributes.position; for (let i = 0; i <= N; i++) { const x = i / N * 12 - 6; p.setXYZ(i, x, yAt(x, t, k), 0); } p.needsUpdate = true; });
+    const ox = Math.sin(t * .9) * 5.2; orb.position.set(ox, yAt(ox, t), 0);
+  } };
+} });
+bind('f0', v => { f0 = v; $('#f0v').textContent = v + ' Hz · ' + (v < 150 ? 'grave' : v < 260 ? 'médium' : 'aigu'); });
+$('#play0').onclick = () => {
+  const ac = audio(); if (!ac) return;
+  const o = ac.createOscillator(), gn = ac.createGain(), lp = ac.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = f0; lp.type = 'lowpass'; lp.frequency.value = 1800;
+  gn.gain.setValueAtTime(0, ac.currentTime); gn.gain.linearRampToValueAtTime(.14, ac.currentTime + .05); gn.gain.linearRampToValueAtTime(0, ac.currentTime + 1.3);
+  o.connect(lp); lp.connect(gn); gn.connect(ac.destination); o.start(); o.stop(ac.currentTime + 1.4);
+};
+
+/* ───────── 02 · tuyau / voyelles ───────── */
+let open = .2, back = 0, voice = null;
+const VOW = [['i', 0, 0, 'ici'], ['é', .4, .05, 'été'], ['a', 1, .5, 'papa'], ['o', .4, .95, 'eau'], ['ou', 0, 1, 'ou']];
+const formants = (o, b) => [270 + 460 * o, (2300 - 1450 * b) - 700 * o * (1 - b)];
+let rebuildTract = () => { }, drawSpec = () => { };
+addScene({ cam: [0, 1.2, 13.5], look: [0, 1, 0], build(g) {
+  const tract = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#7B88F0', transparent: true, opacity: .3, side: THREE.DoubleSide, roughness: .4, emissive: '#1e2a78', emissiveIntensity: .7 }));
+  const wire = new THREE.Mesh(tract.geometry, new THREE.MeshBasicMaterial({ color: '#a8b6ff', wireframe: true, transparent: true, opacity: .16 }));
+  g.add(tract, wire);
+  rebuildTract = () => {
+    const pts = [], n = 48, xc = lerp(2.0, -1.4, back), depth = .72 * (1 - open) + .12;
+    for (let i = 0; i <= n; i++) {
+      const x = -4 + 8 * i / n; let r = .85 * (1 - depth * Math.exp(-Math.pow((x - xc) / 1.1, 2)));
+      if (x < -3) r = lerp(.35, r, x + 4);
+      if (x > 3) { const lip = (.3 + .7 * open) * (1 - .35 * back * (1 - open)); r = lerp(r, .85 * lip, clamp(x - 3, 0, 1)); }
+      pts.push(new THREE.Vector2(Math.max(r, .06), x));
+    }
+    const geo = new THREE.LatheGeometry(pts, 40); geo.rotateZ(-Math.PI / 2);
+    tract.geometry.dispose(); tract.geometry = geo; wire.geometry = geo;
+  };
+  /* spectre */
+  const specN = 200, spec = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#7dffe6', blending: THREE.AdditiveBlending }));
+  spec.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((specN + 1) * 3), 3)); g.add(spec);
+  const base = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(-4, 2.6, 0), new V3(4, 2.6, 0)]), new THREE.LineBasicMaterial({ color: '#2a3358' })); g.add(base);
+  const l1 = makeLabel('F1', { px: 44, color: '#7dffe6', scale: .6 }), l2 = makeLabel('F2', { px: 44, color: '#ffd37d', scale: .6 }); g.add(l1, l2);
+  const lf = makeLabel('fréquence →', { px: 36, color: '#6b7599', scale: .6 }); lf.position.set(3.2, 2.25, 0); g.add(lf);
+  drawSpec = () => {
+    const [f1, f2] = formants(open, back), p = spec.geometry.attributes.position;
+    for (let i = 0; i <= specN; i++) { const f = i / specN * 3500; p.setXYZ(i, -4 + 8 * i / specN, 2.6 + .04 + 1.5 * Math.exp(-(((f - f1) / 170) ** 2)) + 1.0 * Math.exp(-(((f - f2) / 260) ** 2)), 0); }
+    p.needsUpdate = true; l1.position.set(-4 + 8 * f1 / 3500, 2.6 + 2.05, 0); l2.position.set(-4 + 8 * f2 / 3500, 2.6 + 1.6, 0);
+  };
+  /* air */
+  const N = 90, ap = new Float32Array(N * 3), av = new Float32Array(N);
+  for (let i = 0; i < N; i++) { ap[i * 3] = rnd(-4, 4); ap[i * 3 + 1] = rnd(-.25, .25); ap[i * 3 + 2] = rnd(-.25, .25); av[i] = rnd(1, 2.2); }
+  const air = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .4, color: '#b8c8ff', transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  air.geometry.setAttribute('position', new THREE.BufferAttribute(ap, 3)); g.add(air);
+  const gl = glow('#9fb0ff', 2.4, .5); gl.position.set(-4, 0, 0); g.add(gl);
+  const lg = makeLabel('larynx', { px: 38, color: '#8a95c0', scale: .55 }); lg.position.set(-4, -1.5, 0); g.add(lg);
+  const lm = makeLabel('lèvres', { px: 38, color: '#8a95c0', scale: .55 }); lm.position.set(4, -1.5, 0); g.add(lm);
+  rebuildTract(); drawSpec();
+  return { update(t, dt) {
+    for (let i = 0; i < N; i++) { ap[i * 3] += av[i] * dt * (voice ? 1.6 : .6); if (ap[i * 3] > 4.2) ap[i * 3] = -4; }
+    air.geometry.attributes.position.needsUpdate = true; air.material.opacity = voice ? .95 : .35;
+  } };
+} });
+const vtxt = (v, a, b, c) => v < 34 ? a : v < 67 ? b : c;
+function applyF() { const [a, b] = formants(open, back); if (voice) { const T = voice.ac.currentTime; voice.f1.frequency.setTargetAtTime(a, T, .03); voice.f2.frequency.setTargetAtTime(b, T, .03); } }
+function vowelUI() {
+  let best = VOW[0], bd = 9; VOW.forEach(v => { const d = Math.hypot(v[1] - open, (v[2] - back) * 1.2); if (d < bd) { bd = d; best = v; } });
+  const [f1, f2] = formants(open, back);
+  $('#vowout').textContent = '[' + best[0] + ']  « ' + best[3] + ' »';
+  $('#vowinfo').textContent = `F1 ≈ ${Math.round(f1)} Hz · F2 ≈ ${Math.round(f2)} Hz`;
+}
+bind('open', v => { open = v / 100; $('#openv').textContent = vtxt(v, 'presque fermée', 'mi-ouverte', 'grande ouverte'); rebuildTract(); drawSpec(); applyF(); vowelUI(); });
+bind('back', v => { back = v / 100; $('#backv').textContent = vtxt(v, "vers l'avant", 'au milieu', "vers l'arrière"); rebuildTract(); drawSpec(); applyF(); vowelUI(); });
+function voiceOn() {
+  const ac = audio(); if (!ac || voice) return;
+  const src = ac.createOscillator(); src.type = 'sawtooth'; src.frequency.value = 112;
+  const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(); [f1, f2].forEach(f => { f.type = 'bandpass'; f.Q.value = 7; });
+  const g1 = ac.createGain(), g2 = ac.createGain(), out = ac.createGain(); g1.gain.value = 1.2; g2.gain.value = 1; out.gain.value = 0;
+  src.connect(f1); src.connect(f2); f1.connect(g1); f2.connect(g2); g1.connect(out); g2.connect(out); out.connect(ac.destination);
+  out.gain.linearRampToValueAtTime(.35, ac.currentTime + .08); src.start(); voice = { src, f1, f2, out, ac }; applyF();
+  const [a, b] = formants(open, back); f1.frequency.value = a; f2.frequency.value = b;
+}
+function voiceOff() {
+  if (!voice) return; const { src, out, ac } = voice; out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime);
+  out.gain.linearRampToValueAtTime(0, ac.currentTime + .12); src.stop(ac.currentTime + .15); voice = null;
+}
+const vb = $('#voice');
+vb.onclick = () => { if (voice) { voiceOff(); vb.classList.remove('on'); vb.textContent = '▶ Faire résonner'; } else { voiceOn(); vb.classList.add('on'); vb.textContent = '■ Arrêter'; } };
+setInterval(() => { if (voice && cur !== 1) { voiceOff(); vb.classList.remove('on'); vb.textContent = '▶ Faire résonner'; } }, 400);
+
+/* ───────── 03 · voisé / non voisé ───────── */
+const PAIRS = { 's/z': [['s', 'sourde', 'sa', 6500, 1.2, .5], ['z', 'sonore', 'zéro']], 'f/v': [['f', 'sourde', 'fou', 4500, .35, .9], ['v', 'sonore', 'vous']], 'ch/j': [['ʃ', 'sourde', 'chat', 3000, 1, .55], ['ʒ', 'sonore', 'jeu']] };
+let pair = 's/z', voiced = false;
+function v3UI() {
+  const P = PAIRS[pair], s = P[voiced ? 1 : 0];
+  $('#v3out').textContent = '[' + s[0] + ']  « ' + s[2] + ' »';
+  $('#v3info').textContent = voiced ? 'consonne sonore — les cordes vocales vibrent' : 'consonne sourde — juste de l\'air qui frotte';
+  $('#vtoggle').textContent = 'Cordes vocales : ' + (voiced ? 'en vibration' : 'éteintes'); $('#vtoggle').classList.toggle('on', voiced);
+}
+addScene({ cam: [2.8, 1.2, 14.5], look: [2.8, 0, 0], build(g) {
+  const lipMat = new THREE.MeshStandardMaterial({ color: '#ff8aa8', emissive: '#7a1d3a', emissiveIntensity: .6, roughness: .4 });
+  const up = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 16), lipMat), dn = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 16), lipMat);
+  up.scale.set(1.1, .32, .9); dn.scale.copy(up.scale); up.position.x = dn.position.x = -1.4; g.add(up, dn);
+  const tl = makeLabel('cordes vocales', { px: 38, color: '#8a95c0', scale: .6 }); tl.position.set(-1.4, -1.5, 0); g.add(tl);
+  const N = 320, p = new Float32Array(N * 3), v = new Float32Array(N);
+  for (let i = 0; i < N; i++) { p[i * 3] = rnd(-1, 7); v[i] = rnd(2, 4); }
+  const stream = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .32, color: '#8de6ff', transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  stream.geometry.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.add(stream);
+  const rings = []; for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.7, .03, 8, 48), new THREE.MeshBasicMaterial({ color: '#ff8aa8', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); r.rotation.y = Math.PI / 2; g.add(r); rings.push(r); }
+  const lab = makeLabel('', { px: 120, color: '#ffffff', scale: 1.2 }); lab.position.set(3.2, 2.5, 0); g.add(lab);
+  return { update(t, dt) {
+    const gap = voiced ? .06 + .3 * (.5 + .5 * Math.sin(t * 22)) : .5;
+    up.position.y = gap; dn.position.y = -gap; lipMat.emissiveIntensity = voiced ? .5 + .5 * Math.abs(Math.sin(t * 22)) : .15;
+    for (let i = 0; i < N; i++) {
+      let x = p[i * 3] + v[i] * dt; if (x > 7) { x = -1; p[i * 3 + 1] = rnd(-.3, .3); p[i * 3 + 2] = rnd(-.3, .3); }
+      const spread = Math.max(0, x + 1) * .05; p[i * 3] = x; p[i * 3 + 1] += (Math.random() - .5) * .05 * (1 + spread * 3); p[i * 3 + 2] += (Math.random() - .5) * .05; p[i * 3 + 1] = clamp(p[i * 3 + 1], -.9, .9);
+    }
+    stream.geometry.attributes.position.needsUpdate = true; stream.material.color.set(voiced ? '#ffb3c8' : '#8de6ff');
+    rings.forEach((r, i) => { const u = ((t * 1.3 + i / rings.length) % 1); r.position.x = -1 + u * 8; r.material.opacity = voiced ? (1 - u) * .8 : 0; r.scale.setScalar(.6 + u * 1.6); });
+    lab.set(PAIRS[pair][voiced ? 1 : 0][0]);
+  } };
+} });
+chips('pairs', v => { pair = v; v3UI(); });
+$('#vtoggle').onclick = () => { voiced = !voiced; v3UI(); };
+$('#play3').onclick = () => {
+  const ac = audio(); if (!ac) return; const [, , , fq, q, ga] = PAIRS[pair][0], T = ac.currentTime;
+  const nb = ac.createBufferSource(); nb.buffer = noiseBuffer(ac, 1.6); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q;
+  const ng = ac.createGain(); ng.gain.setValueAtTime(0, T); ng.gain.linearRampToValueAtTime((voiced ? .55 : 1) * ga * .6, T + .06); ng.gain.setValueAtTime((voiced ? .55 : 1) * ga * .6, T + .9); ng.gain.linearRampToValueAtTime(0, T + 1.1);
+  nb.connect(bp); bp.connect(ng); ng.connect(ac.destination); nb.start(T); nb.stop(T + 1.2);
+  if (voiced) {
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 120; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 450; const og = ac.createGain();
+    og.gain.setValueAtTime(0, T); og.gain.linearRampToValueAtTime(.22, T + .06); og.gain.setValueAtTime(.22, T + .9); og.gain.linearRampToValueAtTime(0, T + 1.1);
+    o.connect(lp); lp.connect(og); og.connect(ac.destination); o.start(T); o.stop(T + 1.2);
+  }
+};
+
+/* ───────── 04 · phonèmes (paires minimales) ───────── */
+const ON = [['p', 'pain', '🍞'], ['b', 'bain', '🛁'], ['m', 'main', '✋'], ['n', 'nain', '🧙'], ['d', 'daim', '🦌'], ['t', 'thym', '🌿'], ['v', 'vin', '🍷'], ['f', 'fin', '🔚'], ['ʁ', 'rein', '🫘'], ['g', 'gain', '💰']];
+let onI = 0;
+$('#onsets').innerHTML = ON.map((o, i) => `<button class="chip" data-v="${i}">${o[0]}</button>`).join('');
+addScene({ cam: [0, .4, 15], look: [0, .3, 0], build(g) {
+  const crystal = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), new THREE.MeshStandardMaterial({ color: '#7B88F0', emissive: '#2a3aa8', emissiveIntensity: .8, roughness: .25, metalness: .5, flatShading: true }));
+  crystal.position.set(1.8, 0, 0); g.add(crystal);
+  const cl = makeLabel('ɛ̃', { px: 120, color: '#ffffff', scale: 1 }); cl.position.set(1.8, 0, 1.3); g.add(cl);
+  const cg = glow('#8B95F5', 5, .35); cg.position.copy(crystal.position); g.add(cg);
+  const items = ON.map((o, i) => { const s = makeLabel(o[0], { px: 90, color: '#bfe9ff', scale: 1 }); g.add(s); return s; });
+  const wl = makeLabel('pain', { px: 130, color: '#ffffff', scale: 1.1 }); wl.position.set(0, 3.2, 0); g.add(wl);
+  return { update(t, dt) {
+    crystal.rotation.y += dt * .6; crystal.rotation.x = Math.sin(t * .5) * .3;
+    items.forEach((s, i) => {
+      const a = i / ON.length * TAU + t * .12, tgt = i === onI ? new V3(-1.9, 0, .6) : new V3(Math.cos(a) * 5.2, Math.sin(a) * 2.6 - .2, Math.sin(a) * 1.2);
+      s.position.lerp(tgt, 1 - Math.exp(-dt * 5)); const sc = i === onI ? 1.9 : .8; s.scale.x = lerp(s.scale.x, s.userData.bx * sc, .12); s.scale.y = lerp(s.scale.y, s.userData.by * sc, .12);
+      s.material.opacity = i === onI ? 1 : .75;
+    });
+    wl.set(ON[onI][1]);
+  }, init() { items.forEach(s => { s.userData.bx = s.scale.x; s.userData.by = s.scale.y; }); } };
+} });
+SC[3].api.init();
+chips('onsets', v => { onI = +v; const o = ON[onI]; $('#wordout').textContent = o[1] + '  ' + o[2]; $('#wordinfo').textContent = `/${o[0]}ɛ̃/ — seul le premier son a changé`; });
+if ('speechSynthesis' in window) $('#say').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(ON[onI][1]); u.lang = 'fr-FR'; speechSynthesis.speak(u); }; else $('#say').style.display = 'none';
+
+/* ───────── 05 · assimilation ───────── */
+const AS = [['possible', 'im'], ['buvable', 'im'], ['mobile', 'im'], ['lisible', 'il'], ['réel', 'ir'], ['visible', 'in'], ['certain', 'in'], ['capable', 'in']];
+const ASR = { im: 'Devant p, b, m (des sons faits avec les lèvres), le n se transforme en m : la bouche anticipe.', il: 'Devant l, le n se moule sur lui : in → il.', ir: 'Devant r, le n s\'assimile : in → ir.', in: 'Devant les autres sons, rien à ajuster : in reste in.' };
+let asI = 0, asPop = 0;
+$('#words').innerHTML = AS.map((w, i) => `<button class="chip" data-v="${i}">${w[0]}</button>`).join('');
+addScene({ cam: [0, .8, 16], look: [0, 0, 0], build(g) {
+  const mk = (w, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.5, .5), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35, roughness: .35, metalness: .3 })); g.add(m); return m; };
+  const b1 = mk(2.4, '#44507f'), b2 = mk(5, '#2b3b6e'); b1.position.set(-3.8, 0, 0); b2.position.set(.6, 0, 0);
+  const l1 = makeLabel('in', { px: 110, color: '#ffffff', scale: 1 }); l1.position.set(-3.8, 0, .4); g.add(l1);
+  const l2 = makeLabel('possible', { px: 110, color: '#ffffff', scale: 1 }); l2.position.set(.6, 0, .4); g.add(l2);
+  const ph = makeLabel('', { px: 90, color: '#bfe9ff', scale: 1 }); ph.position.set(-1.6, 2.6, 0); g.add(ph);
+  const bridge = glow('#8B95F5', 3, .5); bridge.position.set(-1.6, 0, 0); g.add(bridge);
+  return { update(t, dt) {
+    asPop = Math.max(0, asPop - dt * 2.5); const w = AS[asI], changed = w[1] !== 'in';
+    l1.set(w[1]); l2.set(w[0]); ph.set(changed ? 'le n s\'est adapté' : 'rien à adapter');
+    const s = 1 + Math.sin(asPop * Math.PI) * .35; b1.scale.set(s, s, 1); l1.position.y = Math.sin(asPop * Math.PI) * .4;
+    b1.material.color.set(changed ? '#7B3FA0' : '#44507f'); b1.material.emissive.set(changed ? '#7B3FA0' : '#44507f'); b1.material.emissiveIntensity = changed ? .6 : .25;
+    bridge.material.opacity = changed ? .5 + .3 * Math.sin(t * 4) : .12;
+  } };
+} });
+chips('words', v => { asI = +v; asPop = 1; const w = AS[asI]; $('#asout').textContent = w[1] + '·' + w[0] + '  →  ' + w[1] + w[0]; $('#asinfo').textContent = ASR[w[1]]; });
+
+/* ───────── 06 · pipeline ───────── */
+const PIPE = [['Signal', 'Une onde de pression dans l\'air. Aucune langue là-dedans : de la physique.'], ['Sons', 'Ce que ton appareil vocal produit vraiment, avec toutes ses variations (aucun « a » n\'est identique).'], ['Phonèmes', 'Les sons dont le remplacement change le mot : p/b, in/im… C\'est ce que ton cerveau retient.'], ['Sens', 'Les phonèmes s\'assemblent en mots puis en idées. La phonologie passe alors le relais.']];
+let pI = 0;
+addScene({ cam: [0, 1, 17], look: [0, 0, 0], build(g) {
+  const pos = [new V3(-5.2, -1, 0), new V3(-1.7, 1, 0), new V3(1.7, -1, 0), new V3(5.2, 1, 0)];
+  const curve = new THREE.CatmullRomCurve3(pos);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .05, 8, false), new THREE.MeshBasicMaterial({ color: '#4a5aa8', transparent: true, opacity: .7 })));
+  const nodes = pos.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.55, 32, 24), new THREE.MeshStandardMaterial({ color: COL.a.clone().lerp(COL.b, i / 3), emissive: COL.a.clone().lerp(COL.b, i / 3), emissiveIntensity: .5, roughness: .3 })); m.position.copy(p); g.add(m); const l = makeLabel(PIPE[i][0], { px: 64, scale: .9 }); l.position.set(p.x, p.y - 1.25, 0); g.add(l); const h = glow('#ffffff', 2.6, .3); h.position.copy(p); g.add(h); return { m, h }; });
+  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .5, color: '#ffffff', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const P = new Float32Array(30 * 3); pts.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.add(pts);
+  return { update(t, dt) {
+    for (let i = 0; i < 30; i++) { const u = (t * .1 + i / 30) % 1, q = curve.getPointAt(u); P[i * 3] = q.x; P[i * 3 + 1] = q.y; P[i * 3 + 2] = q.z; } pts.geometry.attributes.position.needsUpdate = true;
+    nodes.forEach((n, i) => { const s = i === pI ? 1.55 + Math.sin(t * 3) * .08 : 1; n.m.scale.setScalar(lerp(n.m.scale.x, s, .12)); n.h.material.opacity = i === pI ? .6 : .2; });
+  } };
+} });
+chips('pipe', (v, b, i) => { pI = i; $('#pipeout').textContent = PIPE[i][0]; $('#pipeinfo').textContent = PIPE[i][1]; });
+
+start();
+</script>
+</body>
+</html>

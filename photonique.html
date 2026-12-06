@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photonique — la lumière prend le relais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#00e5ff;--b:#ff006e;--bg:#03060c;--text:#b6ccd8;--hi:#eaffff;--dim:#5f7f8f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:rgba(255,255,255,.2)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;padding:0;transition:.3s}
+#dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
+.scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
+.scene.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.scene.in .card{opacity:1;transform:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--text);margin-bottom:12px}
+.card p em{color:var(--hi);font-style:normal;border-bottom:1px dotted var(--a)}
+.card small,.note{display:block;font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:10px}
+.ctl{margin:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.ctl label b{color:var(--hi);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--a);box-shadow:0 0 14px var(--a);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--a);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--hi);font-size:13px;font-weight:500;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:var(--a)}
+.btn.on{background:var(--a);color:#050810;border-color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;transition:.2s}
+.chip:hover{border-color:var(--a);color:#fff}
+.chip.on{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:var(--a);color:#fff}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:var(--text);min-height:56px}
+.out .big{display:block;font-size:26px;font-weight:700;color:var(--hi);letter-spacing:-.01em;line-height:1.2}
+.out .mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.src{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.5}
+.src a{color:var(--text)}
+.nogl .card{opacity:1;transform:none;background:rgba(7,10,20,.95)}
+.nogl .scene{min-height:auto;padding:30px 7vw}
+@media (max-width:820px){
+  .scene,.scene.r{align-items:flex-end;justify-content:center;padding:90px 14px 5vh}
+  .card{padding:18px 18px}
+  #dots{right:6px}
+  .ttl{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+.range-l{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header class="top"><a class="back" href="index.html">← La Pensine</a><span class="ttl">Photonique · la lumière prend le relais</span></header>
+<nav id="dots"></nav>
+
+<section class="scene l" data-t="Électron vs photon"><div class="card">
+  <div class="eyebrow">01 · Deux porteurs d'information</div>
+  <h2>Les électrons se bousculent, la lumière glisse</h2>
+  <p>Dans un fil de cuivre, l'électron lui-même avance à peine (moins d'un millimètre par seconde). Ce qui voyage vite, c'est le signal. Mais les électrons se cognent aux atomes : ça <em>chauffe</em> et ça perturbe. Les photons, eux, passent sans frotter.</p>
+  <div class="ctl"><label>Quantité d'information <b id="intv"></b></label><input type="range" id="int" min="5" max="100" value="40"></div>
+  <div class="out"><span class="mono" id="intout"></span></div>
+  <small>Le vrai avantage de la lumière n'est pas la vitesse brute (elle est du même ordre dans un câble et dans une fibre), mais la <em>capacité</em> et la sobriété.</small>
+</div></section>
+
+<section class="scene r" data-t="Piéger la lumière"><div class="card">
+  <div class="eyebrow">02 · La fibre optique</div>
+  <h2>Comment garder la lumière prisonnière ?</h2>
+  <p>Dans une fibre, un cœur de verre est entouré d'une gaine d'indice un peu plus faible. Si le rayon frappe la paroi sous un angle assez rasant, il rebondit totalement : c'est la <em>réflexion totale interne</em>. Incline le rayon d'entrée.</p>
+  <div class="ctl"><label>Angle d'entrée <b id="thv"></b></label><input type="range" id="th" min="0" max="30" step="1" value="8"></div>
+  <div class="out"><span class="big" id="thout"></span><span class="mono" id="thinfo"></span></div>
+  <small>Valeurs typiques : cœur n = 1,48 et gaine n = 1,46, ce qui donne un angle d'acceptation d'environ 14°. Cette idée a valu à Charles Kao le prix Nobel de physique 2009.</small>
+</div></section>
+
+<section class="scene l" data-t="Interférences"><div class="card">
+  <div class="eyebrow">03 · La lumière est aussi une onde</div>
+  <h2>Deux ondes se rencontrent</h2>
+  <p>Là où les crêtes se rencontrent, la lumière se renforce ; là où une crête rencontre un creux, elle s'annule. Ces <em>franges</em> permettent de mesurer, filtrer ou aiguiller la lumière dans une puce.</p>
+  <div class="ctl"><label>Longueur d'onde <b id="lamv"></b></label><input type="range" id="lam" min="10" max="40" value="22"></div>
+  <div class="ctl"><label>Écart entre les sources <b id="sepv"></b></label><input type="range" id="sep" min="10" max="80" value="45"></div>
+  <small>Les zones lumineuses sont les endroits où les deux ondes s'additionnent ; les zones sombres, ceux où elles se compensent.</small>
+</div></section>
+
+<section class="scene r" data-t="Mille couleurs"><div class="card">
+  <div class="eyebrow">04 · Une fibre, plusieurs couleurs</div>
+  <h2>Chaque couleur est un canal</h2>
+  <p>Plusieurs faisceaux de longueurs d'onde différentes voyagent <em>en même temps</em> dans la même fibre sans se mélanger, puis sont séparés à l'arrivée. Ajoute des couleurs, ajoute du débit.</p>
+  <div class="ctl"><label>Nombre de couleurs <b id="nchv"></b></label><input type="range" id="nch" min="1" max="16" value="4"></div>
+  <div class="out"><span class="big" id="nchout"></span><span class="mono" id="nchinfo"></span></div>
+  <small>Exemple illustratif à 100 Gbit/s par couleur. Les câbles sous-marins récents annoncent plus de 100 Tbit/s au total.</small>
+</div></section>
+
+<section class="scene l" data-t="La puce"><div class="card">
+  <div class="eyebrow">05 · La lumière dans une puce</div>
+  <h2>Un anneau qui trie les couleurs</h2>
+  <p>Sur une puce, la lumière suit de minuscules guides, comme des rails. Un petit anneau ne « capte » que la couleur qui lui correspond et la dévie vers une autre voie. Chauffe-le légèrement : il change de couleur préférée.</p>
+  <div class="ctl"><label>Réglage de l'anneau <b id="rgv"></b></label><input type="range" id="rg" min="0" max="40" value="20"></div>
+  <div class="out"><span class="big" id="rgout"></span><span class="mono" id="rginfo"></span></div>
+  <small>Couleurs choisies pour l'illustration : les vraies longueurs d'onde des télécoms sont dans l'infrarouge, invisibles à l'œil.</small>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ═════════ kit commun (scènes 3D liées au défilement) ═════════ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { a: new THREE.Color(css('--a')), b: new THREE.Color(css('--b')) };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+const canvas = $('#gl');
+let renderer = null, composer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(css('--bg'));
+scene.fog = new THREE.FogExp2(css('--bg'), 0.016);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+scene.add(new THREE.AmbientLight('#9db0e8', 0.55));
+const keyLight = new THREE.DirectionalLight('#ffffff', 0.9); keyLight.position.set(4, 8, 6); scene.add(keyLight);
+
+function canvasTex(draw, s = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex((g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+function glow(color, size = 1, op = .8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }));
+  s.scale.setScalar(size); return s;
+}
+function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cur = null;
+  sp.set = t => {
+    if (sp.userData.cur === t) return; sp.userData.cur = t;
+    g.font = `600 ${px}px Outfit, sans-serif`;
+    const w = Math.ceil(g.measureText(t).width) + 40; c.width = w; c.height = Math.ceil(px * 1.6);
+    g.font = `600 ${px}px Outfit, sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.fillText(t, w / 2, c.height / 2 + 2);
+    tex.dispose(); tex.needsUpdate = true; sp.scale.set(w / px * .5 * scale, c.height / px * .5 * scale, 1);
+  };
+  sp.set(text); return sp;
+}
+
+/* fond d'étoiles */
+{
+  const N = 900, p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(40 + Math.random() * 90); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: .8, color: '#7d8cc0', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scene.add(stars); scene.userData.stars = stars;
+}
+
+if (renderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  composer.addPass(new OutputPass());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+}
+
+/* souris, picking */
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pickAt(e, objs) {
+  m2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m2, camera); return ray.intersectObjects(objs, false)[0];
+}
+
+/* scènes */
+const SC = []; let cur = 0;
+function addScene({ cam = [0, 0, 10], look = [0, 0, 0], build }) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const o = { g, cam: new V3(...cam), look: new V3(...look), k: 0, i: SC.length, api: {} };
+  o.api = build(g, o) || {}; g.traverse(x => { x.frustumCulled = false; }); SC.push(o); return o;
+}
+
+/* petits outils d'interface */
+function bind(id, fn, ev = 'input') { const el = document.getElementById(id); el.addEventListener(ev, () => fn(+el.value, el)); fn(+el.value, el); return el; }
+function chips(containerId, fn, startIdx = 0) {
+  const box = document.getElementById(containerId), bs = $$('.chip', box);
+  bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v ?? i, b, i); }));
+  if (bs[startIdx]) bs[startIdx].click();
+}
+let NOW = 0;
+let _ac = null;
+function audio() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); } if (_ac && _ac.state === 'suspended') _ac.resume(); return _ac; }
+function noiseBuffer(ac, sec = 2) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+/* boucle */
+function start() {
+  const secs = $$('.scene');
+  const dots = $('#dots');
+  secs.forEach((s, i) => { const b = document.createElement('button'); b.title = s.dataset.t || ''; b.setAttribute('aria-label', s.dataset.t || 'scène ' + (i + 1)); b.onclick = () => s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); dots.appendChild(b); });
+  const setCur = i => { cur = i; $$('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setCur(secs.indexOf(e.target)); } }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .12 });
+  secs.forEach(s => { io.observe(s); io2.observe(s); });
+  setCur(0);
+  if (!renderer) return;
+  secs.forEach(s => s.classList.add('in'));
+  const resize = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock(), look = new V3(), tp = new V3();
+  let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
+    const right = secs[cur] && secs[cur].classList.contains('r');
+    ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
+    oy = lerp(oy, narrow ? .2 * H : 0, 1 - Math.exp(-dt * 3));
+    camera.setViewOffset(W, H, ox, oy, W, H);
+    tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
+    camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    SC.forEach(o => {
+      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
+      o.g.visible = o.k > .02;
+      if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
+    });
+    scene.userData.stars.rotation.y += dt * .006;
+    composer.render();
+  }
+  frame();
+}
+
+const randn = () => (Math.random() + Math.random() + Math.random() - 1.5) * .8;
+
+/* ───────── 01 · électron vs photon ───────── */
+let inten = 40;
+addScene({ cam: [0, 0, 21], look: [0, 0, 0], build(g) {
+  const yC = 2.7, yF = -2.7;
+  const bar = (y, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(16, 1, .7), new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: .22, roughness: .5, depthWrite: false })); m.position.y = y; g.add(m); };
+  bar(yC, '#9a5a22'); bar(yF, '#0d4a60');
+  const NE = 150, EPos = new Float32Array(NE * 3);
+  for (let i = 0; i < NE; i++) EPos.set([rnd(-8, 8), yC + rnd(-.35, .35), rnd(-.2, .2)], i * 3);
+  const elec = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .5, color: '#ffb347', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  elec.geometry.setAttribute('position', new THREE.BufferAttribute(EPos, 3)); g.add(elec);
+  const NA = 56, APos = new Float32Array(NA * 3), A0 = [];
+  for (let i = 0; i < NA; i++) { const p = [-7.6 + (i % 28) * .58, yC + (i < 28 ? -.18 : .18), 0]; A0.push(p); APos.set(p, i * 3); }
+  const atoms = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: .32, color: '#d9c8b4', transparent: true, opacity: .8 }));
+  atoms.geometry.setAttribute('position', new THREE.BufferAttribute(APos, 3)); g.add(atoms);
+  const heat = glow('#ff4a1a', 10, .3); heat.position.y = yC; g.add(heat);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 16, 12), new THREE.MeshBasicMaterial({ color: '#18c8e8', transparent: true, opacity: .45 })); beam.rotation.z = Math.PI / 2; beam.position.y = yF; g.add(beam);
+  const NP = 44, PP = new Float32Array(NP * 3), PX = new Float32Array(NP);
+  for (let i = 0; i < NP; i++) PX[i] = -8 + (i / NP) * 16;
+  const ph = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .85, color: '#8ffcff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  ph.geometry.setAttribute('position', new THREE.BufferAttribute(PP, 3)); g.add(ph);
+  const l1 = makeLabel('fil de cuivre', { px: 54, color: '#ffc27a', scale: .8 }); l1.position.set(-5.6, yC + 1.4, 0);
+  const l2 = makeLabel('fibre optique', { px: 54, color: '#8ffcff', scale: .8 }); l2.position.set(-5.6, yF - 1.4, 0);
+  const l3 = makeLabel('électrons qui se cognent → chaleur', { px: 40, color: '#b89472', scale: .7 }); l3.position.set(1.4, yC + 1.35, 0);
+  const l4 = makeLabel('photons qui glissent → presque rien', { px: 40, color: '#6ab8c8', scale: .7 }); l4.position.set(1.4, yF - 1.35, 0);
+  g.add(l1, l2, l3, l4);
+  return { update(t, dt) {
+    const k = inten / 100, jit = .012 + k * .05;
+    for (let i = 0; i < NE; i++) {
+      let x = EPos[i * 3] + (.25 + k * .5) * dt + randn() * jit * 2, y = EPos[i * 3 + 1] + randn() * jit * 2, z = EPos[i * 3 + 2] + randn() * jit;
+      if (x > 8) x = -8; if (x < -8) x = 8; EPos[i * 3] = x; EPos[i * 3 + 1] = clamp(y, yC - .38, yC + .38); EPos[i * 3 + 2] = clamp(z, -.25, .25);
+    }
+    elec.geometry.attributes.position.needsUpdate = true;
+    for (let i = 0; i < NA; i++) { APos[i * 3] = A0[i][0] + Math.sin(t * 20 + i) * k * .18; APos[i * 3 + 1] = A0[i][1] + Math.cos(t * 23 + i * 1.3) * k * .12; }
+    atoms.geometry.attributes.position.needsUpdate = true; atoms.material.color.set(new THREE.Color('#d9c8b4').lerp(new THREE.Color('#ff5a2a'), k));
+    heat.scale.set(18, 2.5 + k * 5, 1); heat.material.opacity = .08 + k * .5;
+    const vis = Math.round(4 + k * 40);
+    for (let i = 0; i < NP; i++) { PX[i] += 9 * dt; if (PX[i] > 8) PX[i] -= 16; const on = i < vis; PP.set([PX[i], on ? yF : 999, 0], i * 3); }
+    ph.geometry.attributes.position.needsUpdate = true;
+  } };
+} });
+bind('int', v => { inten = v; $('#intv').textContent = v < 35 ? 'faible' : v < 70 ? 'moyenne' : 'énorme'; $('#intout').textContent = v < 35 ? 'Cuivre : un peu tiède. Fibre : froide.' : v < 70 ? 'Cuivre : ça chauffe nettement. Fibre : toujours froide, plus de pulses.' : 'Cuivre : forte chaleur, signal brouillé. Fibre : toujours sobre, flux très dense.'; });
+
+/* ───────── 02 · réflexion totale ───────── */
+let th = 8;
+let traceUI = () => { };
+addScene({ cam: [0, 0, 16], look: [0, 0, 0], build(g) {
+  const core = new THREE.Mesh(new THREE.BoxGeometry(12, 2, .5), new THREE.MeshStandardMaterial({ color: '#00b7d4', transparent: true, opacity: .2, roughness: .2, depthWrite: false })); g.add(core);
+  const clM = new THREE.MeshStandardMaterial({ color: '#16335a', transparent: true, opacity: .45, depthWrite: false });
+  const c1 = new THREE.Mesh(new THREE.BoxGeometry(12, 1.2, .5), clM), c2 = c1.clone(); c1.position.y = 1.6; c2.position.y = -1.6; g.add(c1, c2);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(12, 4.4, .5)), new THREE.LineBasicMaterial({ color: '#3a5a8a' })); g.add(edge);
+  const lc = makeLabel('cœur · n = 1,48', { px: 40, color: '#8ffcff', scale: .7 }); lc.position.set(-3.8, 0, .4); g.add(lc);
+  const lg = makeLabel('gaine · n = 1,46', { px: 40, color: '#7d9dd0', scale: .7 }); lg.position.set(-3.8, 2.7, .4); g.add(lg);
+  const ray = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#ffffff', blending: THREE.AdditiveBlending })); g.add(ray);
+  const rayGlow = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#00e5ff', transparent: true, opacity: .5, blending: THREE.AdditiveBlending })); rayGlow.position.z = -.05; g.add(rayGlow);
+  const pulse = glow('#ffffff', 1.5, 1); g.add(pulse);
+  let pts = [], cum = [], total = 1, leak = false;
+  function trace(deg) {
+    const a = deg * Math.PI / 180, al = Math.asin(Math.sin(a) / 1.48), tn = Math.tan(al), trapped = Math.cos(al) >= 1.46 / 1.48 - 1e-9;
+    const P = [new V3(-6 - 3.2 * Math.cos(a), -3.2 * Math.sin(a), 0), new V3(-6, 0, 0)]; let x = -6, y = 0, dir = 1, b = 0;
+    if (tn < 1e-6) P.push(new V3(6, 0, 0));
+    else while (x < 6) {
+      const dy = dir > 0 ? 1 - y : y + 1, dx = dy / tn;
+      if (x + dx >= 6) { P.push(new V3(6, y + dir * (6 - x) * tn, 0)); break; }
+      x += dx; y = dir > 0 ? 1 : -1; P.push(new V3(x, y, 0)); b++;
+      if (!trapped) { P.push(new V3(x + 1.4, y + dir * 1.6, 0)); break; }
+      dir *= -1;
+    }
+    return { P, trapped, b };
+  }
+  traceUI = () => {
+    const r = trace(th); pts = r.P; leak = !r.trapped; ray.geometry.setFromPoints(pts); rayGlow.geometry.setFromPoints(pts);
+    cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1])); total = cum[cum.length - 1];
+    $('#thout').textContent = r.trapped ? 'Piégée ✔' : 'Fuite ✘';
+    $('#thinfo').textContent = r.trapped ? (r.b ? r.b + ' rebonds sur les parois, aucune perte' : 'tout droit dans l\'axe') : 'au premier contact, la lumière s\'échappe dans la gaine';
+    ray.material.color.set(r.trapped ? '#ffffff' : '#ffb0b0'); rayGlow.material.color.set(r.trapped ? '#00e5ff' : '#ff3b6b');
+  };
+  traceUI();
+  return { update(t) {
+    const u = (t * .22) % 1.15, d = Math.min(u, 1) * total; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
+    const f = (d - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-6); pulse.position.lerpVectors(pts[i - 1], pts[i], clamp(f, 0, 1));
+    pulse.material.opacity = u > 1 ? Math.max(0, 1 - (u - 1) * 7) : 1; pulse.scale.setScalar(leak && d > cum[2] ? 1.1 : 1.6);
+  } };
+} });
+bind('th', v => { th = v; $('#thv').textContent = v + '°'; traceUI(); });
+
+/* ───────── 03 · interférences ───────── */
+let lam = 2.2, sep = 4.5;
+addScene({ cam: [0, 12, 17], look: [0, 0, 1], build(g) {
+  const nx = 90, nz = 64, N = nx * nz, P = new Float32Array(N * 3), C = new Float32Array(N * 3), X = new Float32Array(N), Z = new Float32Array(N);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const k = i * nz + j; X[k] = -10 + i * 20 / (nx - 1); Z[k] = -5 + j * 15 / (nz - 1); }
+  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); pts.geometry.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.add(pts);
+  const s1 = glow('#ffffff', 2, 1), s2 = glow('#ffffff', 2, 1); g.add(s1, s2);
+  const cA = new THREE.Color('#00e5ff'), cB = new THREE.Color('#ff3b9a'), tc = new THREE.Color();
+  return { update(t) {
+    const kw = TAU / lam, d = sep / 2; s1.position.set(-d, .2, -5); s2.position.set(d, .2, -5);
+    for (let k = 0; k < N; k++) {
+      const r1 = Math.hypot(X[k] + d, Z[k] + 5), r2 = Math.hypot(X[k] - d, Z[k] + 5);
+      const a1 = Math.sin(kw * r1 - t * 3.2), a2 = Math.sin(kw * r2 - t * 3.2), s = (a1 + a2) * .5, env = Math.abs(Math.cos(kw * (r1 - r2) * .5));
+      const att = 1 / (1 + .06 * Math.min(r1, r2));
+      P[k * 3] = X[k]; P[k * 3 + 1] = s * .55 * att; P[k * 3 + 2] = Z[k];
+      tc.copy(s > 0 ? cA : cB); const b = (.12 + .9 * env * env) * (.35 + .65 * Math.abs(s)) * att * 1.4; C[k * 3] = tc.r * b; C[k * 3 + 1] = tc.g * b; C[k * 3 + 2] = tc.b * b;
+    }
+    pts.geometry.attributes.position.needsUpdate = true; pts.geometry.attributes.color.needsUpdate = true;
+  } };
+} });
+bind('lam', v => { lam = v / 10; $('#lamv').textContent = (v < 18 ? 'courte' : v < 30 ? 'moyenne' : 'longue'); });
+bind('sep', v => { sep = v / 10; $('#sepv').textContent = (v < 25 ? 'faible' : v < 55 ? 'moyen' : 'grand'); });
+
+/* ───────── 04 · multiplexage ───────── */
+let nch = 4;
+addScene({ cam: [0, 0, 19], look: [0, 0, 0], build(g) {
+  const MAXC = 16, PER = 12;
+  const hue = c => new THREE.Color().setHSL(c / MAXC * .83, 1, .58);
+  const fib = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 5, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#3a7aa8', transparent: true, opacity: .25, side: THREE.DoubleSide })); fib.rotation.z = Math.PI / 2; g.add(fib);
+  const ofs = c => ((c + .5) / nch - .5) * Math.min(7.5, nch * .85);
+  const posOf = (c, u) => { const o = ofs(c); if (u < .3) { const k = u / .3; return [lerp(-7.5, -2.5, k), lerp(o, o * .04, k)]; } if (u < .7) { const k = (u - .3) / .4; return [lerp(-2.5, 2.5, k), o * .04]; } const k = (u - .7) / .3; return [lerp(2.5, 7.5, k), lerp(o * .04, o, k)]; };
+  const lines = [], N = MAXC * PER, P = new Float32Array(N * 3), C = new Float32Array(N * 3);
+  for (let c = 0; c < MAXC; c++) {
+    const l = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(41 * 3), 3)), new THREE.LineBasicMaterial({ color: hue(c), transparent: true, opacity: .25, blending: THREE.AdditiveBlending })); g.add(l); lines.push(l);
+    for (let j = 0; j < PER; j++) { const k = c * PER + j, col = hue(c); C.set([col.r, col.g, col.b], k * 3); }
+  }
+  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex, size: .6, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); pts.geometry.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.add(pts);
+  const la = makeLabel('émetteurs', { px: 44, color: '#8fb8cc', scale: .7 }); la.position.set(-7.5, -4.6, 0); const lb = makeLabel('une seule fibre', { px: 44, color: '#8fb8cc', scale: .7 }); lb.position.set(0, -1.6, 0); const lc = makeLabel('récepteurs', { px: 44, color: '#8fb8cc', scale: .7 }); lc.position.set(7.5, -4.6, 0); g.add(la, lb, lc);
+  const emit = [], recv = []; for (let c = 0; c < MAXC; c++) { const a = glow(hue(c), 1.1, .9), b = glow(hue(c), 1.1, .9); g.add(a, b); emit.push(a); recv.push(b); }
+  let last = -1;
+  return { update(t) {
+    if (last !== nch) { last = nch; for (let c = 0; c < MAXC; c++) { const p = lines[c].geometry.attributes.position; for (let i = 0; i <= 40; i++) { const [x, y] = posOf(c, i / 40); p.setXYZ(i, x, c < nch ? y : 999, 0); } p.needsUpdate = true; const o = ofs(c); emit[c].position.set(-7.5, c < nch ? o : 999, 0); recv[c].position.set(7.5, c < nch ? o : 999, 0); } }
+    for (let c = 0; c < MAXC; c++) for (let j = 0; j < PER; j++) { const u = (t * .26 + j / PER + c * .071) % 1; const [x, y] = posOf(c, u); P.set([x, c < nch ? y : 999, 0], (c * PER + j) * 3); }
+    pts.geometry.attributes.position.needsUpdate = true;
+  } };
+} });
+bind('nch', v => { nch = v; $('#nchv').textContent = v; const tb = v * 100; $('#nchout').textContent = tb >= 1000 ? (tb / 1000).toFixed(1).replace('.', ',') + ' Tbit/s' : tb + ' Gbit/s'; $('#nchinfo').textContent = v + (v > 1 ? ' couleurs' : ' couleur') + ' dans la même fibre'; });
+
+/* ───────── 05 · anneau résonant ───────── */
+const WC = ['#ff4d4d', '#ffb84d', '#7dff7d', '#4dd2ff', '#b84dff'], WN = ['rouge', 'orange', 'vert', 'bleu', 'violet'];
+let rg = 20;
+addScene({ cam: [0, 2.2, 25], look: [0, 2.2, 0], build(g) {
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(22, 8, .3), new THREE.MeshStandardMaterial({ color: '#0b1730', roughness: .8 })); plate.position.set(0, 2.3, -.4); g.add(plate);
+  const grid = new THREE.GridHelper(22, 22, '#17264a', '#101c3a'); grid.rotation.x = Math.PI / 2; grid.position.set(0, 2.3, -.2); grid.scale.y = .36; g.add(grid);
+  const wgM = new THREE.MeshBasicMaterial({ color: '#4a78c8' });
+  const bus = new THREE.Mesh(new THREE.BoxGeometry(18, .14, .14), wgM); bus.position.y = 0; g.add(bus);
+  const drop = new THREE.Mesh(new THREE.BoxGeometry(9, .14, .14), wgM); drop.position.set(4.5, 4.6, 0); g.add(drop);
+  const ringM = new THREE.MeshStandardMaterial({ color: '#4a78c8', emissive: '#ffffff', emissiveIntensity: 0 }); const ring = new THREE.Mesh(new THREE.TorusGeometry(2, .08, 12, 80), ringM); ring.position.y = 2.3; g.add(ring);
+  const rh = glow('#ffffff', 6, 0); rh.position.y = 2.3; g.add(rh);
+  const lb = makeLabel('entrée : 5 couleurs', { px: 42, color: '#9fbce8', scale: .7 }); lb.position.set(-6.4, -.9, 0); g.add(lb);
+  const ld = makeLabel('sortie « drop »', { px: 42, color: '#9fbce8', scale: .7 }); ld.position.set(7, 5.4, 0); g.add(ld);
+  const lt = makeLabel('suite du rail', { px: 42, color: '#9fbce8', scale: .7 }); lt.position.set(7, -.9, 0); g.add(lt);
+  const pulses = WC.map((c, i) => { const s = glow(c, 1.5, 1); g.add(s); const t = glow(c, 3, .3); s.add(t); return { s, i }; });
+  const REP = 3, ps = []; for (let i = 0; i < 5; i++) for (let r = 0; r < REP; r++) { const s = glow(WC[i], 1.1, 1); const h = glow(WC[i], 2.4, .35); s.add(h); g.add(s); ps.push({ s, i, r }); }
+  pulses.forEach(p => g.remove(p.s));
+  let res = 0;
+  return { update(t, dt) {
+    const lr = rg / 10; res = 0;
+    ps.forEach(p => {
+      const u = (t * .16 + p.r / REP + p.i * .043) % 1, match = Math.abs(p.i - lr) < .5; let x, y;
+      if (!match) { x = -9 + 18 * u; y = 0; }
+      else if (u < .3) { x = -9 + 9 * (u / .3); y = 0; }
+      else if (u < .62) { const a = -Math.PI / 2 + Math.PI * ((u - .3) / .32); x = 2 * Math.cos(a); y = 2.3 + 2 * Math.sin(a); if (u > .3 && u < .62) res = 1; }
+      else { x = 9 * ((u - .62) / .38); y = 4.6; }
+      p.s.position.set(x, y, .1);
+    });
+    const tgt = res * 1.2; ringM.emissive.set(WC[clamp(Math.round(lr), 0, 4)]); ringM.emissiveIntensity = lerp(ringM.emissiveIntensity, tgt, .08);
+    rh.material.color.set(WC[clamp(Math.round(lr), 0, 4)]); rh.material.opacity = lerp(rh.material.opacity, res * .55, .08);
+  } };
+} });
+bind('rg', v => {
+  rg = v; const k = clamp(Math.round(v / 10), 0, 4); $('#rgv').textContent = (v / 10).toFixed(1).replace('.', ',') + ' unités';
+  const near = Math.abs(v / 10 - k) < .5; $('#rgout').textContent = 'Couleur captée : ' + WN[k]; $('#rginfo').textContent = 'elle prend la sortie « drop » ; les 4 autres continuent tout droit';
+});
+
+start();
+</script>
+</body>
+</html>
