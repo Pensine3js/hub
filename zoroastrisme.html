@@ -257,8 +257,10 @@ function start() {
     tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
     camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
     SC.forEach(o => {
-      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
-      o.g.visible = o.k > .02;
+      /* la scène sortante disparaît vite (pas de superposition), l'entrante apparaît en douceur */
+      const on = o.i === cur;
+      o.k = lerp(o.k, on ? 1 : 0, 1 - Math.exp(-dt * (on ? 4.5 : 16)));
+      o.g.visible = o.k > (on ? .02 : .08);
       if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
     });
     scene.userData.stars.rotation.y += dt * .006;
