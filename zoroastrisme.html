@@ -16,7 +16,7 @@ button{font-family:inherit;cursor:pointer}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
 .top>*{pointer-events:auto}
-.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.55);transition:.2s}
 .back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 .ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 #dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
@@ -24,7 +24,7 @@ button{font-family:inherit;cursor:pointer}
 #dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
 .scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
 .scene.r{justify-content:flex-end}
-.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.86);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
 .scene.in .card{opacity:1;transform:none}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
 h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
@@ -140,7 +140,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
 const canvas = $('#gl');
-let renderer = null, composer = null;
+let renderer = null, composer = null, bloom = null, PR = Math.min(devicePixelRatio || 1, 1.25), slow = 0, lvl = 2;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(css('--bg'));
@@ -190,7 +190,7 @@ function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
 if (renderer) {
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.6, 0.2); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 }
@@ -237,15 +237,18 @@ function start() {
   if (!renderer) return;
   secs.forEach(s => s.classList.add('in'));
   const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
-    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setPixelRatio(PR); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   };
   resize(); addEventListener('resize', resize);
   const clock = new THREE.Clock(), look = new V3(), tp = new V3();
   let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
   function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const raw = clock.getDelta(), dt = Math.min(raw, .05); t += dt; NOW = t;
+    /* qualité adaptative : si l'écran rame, on baisse la résolution puis on coupe le bloom */
+    if (raw > .034 && raw < .5) slow++; else if (raw < .022) slow = Math.max(0, slow - 1);
+    if (slow > 40 && lvl > 0) { lvl--; slow = 0; if (lvl === 1) { PR = 1; resize(); } else { bloom.enabled = false; } }
     const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
     const right = secs[cur] && secs[cur].classList.contains('r');
     ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
