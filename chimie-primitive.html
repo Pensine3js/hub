@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimie primitive — du Big Bang à la vie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#00d4ff;--b:#ff6b35;--bg:#03060d;--text:#b8c6dc;--hi:#f1f6ff;--dim:#6d7f9c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:rgba(255,255,255,.2)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;padding:0;transition:.3s}
+#dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
+.scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
+.scene.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.scene.in .card{opacity:1;transform:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--text);margin-bottom:12px}
+.card p em{color:var(--hi);font-style:normal;border-bottom:1px dotted var(--a)}
+.card small,.note{display:block;font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:10px}
+.ctl{margin:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.ctl label b{color:var(--hi);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--a);box-shadow:0 0 14px var(--a);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--a);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--hi);font-size:13px;font-weight:500;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:var(--a)}
+.btn.on{background:var(--a);color:#050810;border-color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;transition:.2s}
+.chip:hover{border-color:var(--a);color:#fff}
+.chip.on{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:var(--a);color:#fff}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:var(--text);min-height:56px}
+.out .big{display:block;font-size:26px;font-weight:700;color:var(--hi);letter-spacing:-.01em;line-height:1.2}
+.out .mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.src{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.5}
+.src a{color:var(--text)}
+.nogl .card{opacity:1;transform:none;background:rgba(7,10,20,.95)}
+.nogl .scene{min-height:auto;padding:30px 7vw}
+@media (max-width:820px){
+  .scene,.scene.r{align-items:flex-end;justify-content:center;padding:90px 14px 5vh}
+  .card{padding:18px 18px}
+  #dots{right:6px}
+  .ttl{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header class="top"><a class="back" href="index.html">← La Pensine</a><span class="ttl">Chimie primitive · du Big Bang à la vie</span></header>
+<nav id="dots"></nav>
+
+<section class="scene l" data-t="Les atomes"><div class="card">
+  <div class="eyebrow">01 · Les ingrédients</div>
+  <h2>D'où viennent les atomes du vivant ?</h2>
+  <p>Au début, l'Univers ne contient presque que de l'<em>hydrogène</em> et de l'<em>hélium</em>. Le carbone, l'azote, l'oxygène et le phosphore, indispensables au vivant, ont été fabriqués plus tard, dans le cœur des étoiles. Fais avancer le temps.</p>
+  <div class="ctl"><label>Âge de l'Univers <b id="agev"></b></label><input type="range" id="age" min="0" max="100" value="0"></div>
+  <div class="chips" id="elch">
+    <button class="chip on" data-v="-1">Tous</button>
+    <button class="chip" data-v="0"><i style="background:#9fd8ff"></i>H</button>
+    <button class="chip" data-v="1"><i style="background:#ffe28a"></i>He</button>
+    <button class="chip" data-v="2"><i style="background:#ff5a5a"></i>O</button>
+    <button class="chip" data-v="3"><i style="background:#c9c9d8"></i>C</button>
+    <button class="chip" data-v="4"><i style="background:#6b8cff"></i>N</button>
+    <button class="chip" data-v="5"><i style="background:#ff9a3c"></i>P</button>
+  </div>
+  <div class="out"><span class="big" id="ageout"></span><span class="mono" id="ageinfo"></span></div>
+  <small>Les atomes lourds sont volontairement exagérés pour être visibles. Dans le corps humain, environ 96 % de la masse vient de O, C, H et N.</small>
+</div></section>
+
+<section class="scene r" data-t="Miller-Urey"><div class="card">
+  <div class="eyebrow">02 · L'expérience de Miller-Urey</div>
+  <h2>Des éclairs pour faire de la chimie</h2>
+  <p>En 1953, Stanley Miller enferme dans un ballon des gaz supposés présents sur la Terre primitive, avec de l'eau, et leur envoie des étincelles. En quelques jours, l'eau se charge de molécules organiques, dont des <em>acides aminés</em>, les briques des protéines.</p>
+  <div class="ctl"><label>Énergie des éclairs <b id="enev"></b></label><input type="range" id="ene" min="0" max="100" value="50"></div>
+  <div class="chips" id="mixch">
+    <button class="chip on" data-v="1">CH₄ · NH₃ · H₂ · H₂O</button>
+    <button class="chip" data-v="0">CO₂ · N₂ · H₂O</button>
+  </div>
+  <button class="btn" id="spark">⚡ Étincelle</button><button class="btn" id="vide">Vider</button>
+  <div class="out"><span class="big" id="yout"></span><span class="mono" id="yinfo"></span></div>
+  <small>Le mélange compte beaucoup : avec un gaz « neutre », le rendement est très faible. On pense aujourd'hui que l'atmosphère primitive était moins riche en méthane et en ammoniac que dans l'expérience d'origine, mais d'autres lieux (volcans, sources chaudes) restent possibles. En 2008, la réanalyse de ses fioles conservées a révélé plus de vingt acides aminés.</small>
+</div></section>
+
+<section class="scene l" data-t="Le nucléotide"><div class="card">
+  <div class="eyebrow">03 · Le constructeur de nucléotide</div>
+  <h2>Trois pièces pour une lettre</h2>
+  <p>Un nucléotide d'ARN assemble un <em>phosphate</em>, un <em>sucre</em> (le ribose) et une <em>base</em> : A, U, G ou C. Enchaînés, ils écrivent un message. Choisis une base, ajoute-la à la chaîne, puis fais apparier le brin complémentaire.</p>
+  <div class="ctl"><label>Assemblage <b id="asv"></b></label><input type="range" id="as" min="0" max="100" value="100"></div>
+  <div class="chips" id="bsch">
+    <button class="chip on" data-v="A"><i style="background:#4ad1ff"></i>A</button>
+    <button class="chip" data-v="U"><i style="background:#ffd166"></i>U</button>
+    <button class="chip" data-v="G"><i style="background:#7cff6b"></i>G</button>
+    <button class="chip" data-v="C"><i style="background:#ff6b9a"></i>C</button>
+  </div>
+  <button class="btn" id="add">+ Ajouter à la chaîne</button><button class="btn" id="pair">Apparier</button><button class="btn" id="clr">Effacer</button>
+  <div class="out"><span class="big" id="seq"></span><span class="mono" id="cseq"></span></div>
+  <small>A s'apparie avec U, et G avec C. Comment les nucléotides se sont formés sur la Terre primitive reste débattu : en 2009, l'équipe de John Sutherland a proposé une voie de synthèse plausible pour deux d'entre eux (C et U).</small>
+</div></section>
+
+<section class="scene r" data-t="La membrane"><div class="card">
+  <div class="eyebrow">04 · Une première enveloppe</div>
+  <h2>Des bulles qui se forment toutes seules</h2>
+  <p>Certaines molécules ont une tête qui aime l'eau et une queue qui la fuit. Quand elles sont assez nombreuses, elles se rangent d'elles-mêmes en une <em>vésicule</em> fermée, un petit compartiment qui isole l'intérieur de l'extérieur.</p>
+  <div class="ctl"><label>Concentration <b id="cov"></b></label><input type="range" id="co" min="0" max="100" value="10"></div>
+  <button class="btn" id="cap">Piéger de l'ARN</button>
+  <div class="out"><span class="big" id="coout"></span><span class="mono" id="coinfo"></span></div>
+  <small>Des acides gras simples forment ce type de vésicules en laboratoire. L'équipe de Jack Szostak les étudie comme modèles de cellules primitives.</small>
+</div></section>
+
+<section class="scene l" data-t="Copier et évoluer"><div class="card">
+  <div class="eyebrow">05 · Se copier, se tromper, trier</div>
+  <h2>Quand la copie devient évolution</h2>
+  <p>Une molécule d'ARN capable de se copier produit des descendantes presque identiques. Les erreurs de copie créent de la variété ; celles qui copient le mieux deviennent plus nombreuses. Chaque bille est une molécule, sa couleur dit son efficacité.</p>
+  <div class="ctl"><label>Taux d'erreur de copie <b id="muv"></b></label><input type="range" id="mu" min="0" max="100" value="20"></div>
+  <div class="chips" id="slch">
+    <button class="chip on" data-v="1">Tri par efficacité</button>
+    <button class="chip" data-v="0">Aucun tri</button>
+  </div>
+  <button class="btn on" id="run">⏸ Pause</button><button class="btn" id="step">+1 génération</button><button class="btn" id="rst">Recommencer</button>
+  <div class="out"><span class="big" id="genout"></span><span class="mono" id="geninfo"></span></div>
+  <small>Modèle simplifié. Avec trop d'erreurs, l'information se perd malgré le tri : c'est le « seuil d'erreur » décrit par Manfred Eigen.</small>
+  <div class="src">Repères : S. Miller, Science, 1953 · E. Johnson et al., Science, 2008 · M. Powner, B. Gerland, J. Sutherland, Nature, 2009 · M. Eigen, 1971.</div>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ═════════ kit commun (scènes 3D liées au défilement) ═════════ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { a: new THREE.Color(css('--a')), b: new THREE.Color(css('--b')) };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+const canvas = $('#gl');
+let renderer = null, composer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(css('--bg'));
+scene.fog = new THREE.FogExp2(css('--bg'), 0.016);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+scene.add(new THREE.AmbientLight('#9db0e8', 0.55));
+const keyLight = new THREE.DirectionalLight('#ffffff', 0.9); keyLight.position.set(4, 8, 6); scene.add(keyLight);
+
+function canvasTex(draw, s = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex((g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+function glow(color, size = 1, op = .8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }));
+  s.scale.setScalar(size); return s;
+}
+function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cur = null;
+  sp.set = t => {
+    if (sp.userData.cur === t) return; sp.userData.cur = t;
+    g.font = `600 ${px}px Outfit, sans-serif`;
+    const w = Math.ceil(g.measureText(t).width) + 40; c.width = w; c.height = Math.ceil(px * 1.6);
+    g.font = `600 ${px}px Outfit, sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.fillText(t, w / 2, c.height / 2 + 2);
+    tex.dispose(); tex.needsUpdate = true; sp.scale.set(w / px * .5 * scale, c.height / px * .5 * scale, 1);
+  };
+  sp.set(text); return sp;
+}
+
+/* fond d'étoiles */
+{
+  const N = 900, p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(40 + Math.random() * 90); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: .8, color: '#7d8cc0', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scene.add(stars); scene.userData.stars = stars;
+}
+
+if (renderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  composer.addPass(new OutputPass());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+}
+
+/* souris, picking */
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pickAt(e, objs) {
+  m2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m2, camera); return ray.intersectObjects(objs, false)[0];
+}
+
+/* scènes */
+const SC = []; let cur = 0;
+function addScene({ cam = [0, 0, 10], look = [0, 0, 0], build }) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const o = { g, cam: new V3(...cam), look: new V3(...look), k: 0, i: SC.length, api: {} };
+  o.api = build(g, o) || {}; g.traverse(x => { x.frustumCulled = false; }); SC.push(o); return o;
+}
+
+/* petits outils d'interface */
+function bind(id, fn, ev = 'input') { const el = document.getElementById(id); el.addEventListener(ev, () => fn(+el.value, el)); fn(+el.value, el); return el; }
+function chips(containerId, fn, startIdx = 0) {
+  const box = document.getElementById(containerId), bs = $$('.chip', box);
+  bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v ?? i, b, i); }));
+  if (bs[startIdx]) bs[startIdx].click();
+}
+let NOW = 0;
+let _ac = null;
+function audio() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); } if (_ac && _ac.state === 'suspended') _ac.resume(); return _ac; }
+function noiseBuffer(ac, sec = 2) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+/* boucle */
+function start() {
+  const secs = $$('.scene');
+  const dots = $('#dots');
+  secs.forEach((s, i) => { const b = document.createElement('button'); b.title = s.dataset.t || ''; b.setAttribute('aria-label', s.dataset.t || 'scène ' + (i + 1)); b.onclick = () => s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); dots.appendChild(b); });
+  const setCur = i => { cur = i; $$('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setCur(secs.indexOf(e.target)); } }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .12 });
+  secs.forEach(s => { io.observe(s); io2.observe(s); });
+  setCur(0);
+  if (!renderer) return;
+  secs.forEach(s => s.classList.add('in'));
+  const resize = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock(), look = new V3(), tp = new V3();
+  let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
+    const right = secs[cur] && secs[cur].classList.contains('r');
+    ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
+    oy = lerp(oy, narrow ? .2 * H : 0, 1 - Math.exp(-dt * 3));
+    camera.setViewOffset(W, H, ox, oy, W, H);
+    tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
+    camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    SC.forEach(o => {
+      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
+      o.g.visible = o.k > .02;
+      if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
+    });
+    scene.userData.stars.rotation.y += dt * .006;
+    composer.render();
+  }
+  frame();
+}
+
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
+
+/* ───────── 01 · les atomes ───────── */
+const ELS = [
+  { s: 'H', n: 'Hydrogène', c: '#9fd8ff', w: .46, u: 0 },
+  { s: 'He', n: 'Hélium', c: '#ffe28a', w: .18, u: 0 },
+  { s: 'O', n: 'Oxygène', c: '#ff5a5a', w: .12, u: 35 },
+  { s: 'C', n: 'Carbone', c: '#c9c9d8', w: .10, u: 35 },
+  { s: 'N', n: 'Azote', c: '#6b8cff', w: .08, u: 35 },
+  { s: 'P', n: 'Phosphore', c: '#ff9a3c', w: .06, u: 70 },
+];
+let age = 0, hiEl = -1;
+addScene({ cam: [0, 0, 20], look: [0, 0, 0], build(g) {
+  const N = 440, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), type = new Uint8Array(N), seed = new Float32Array(N);
+  const cum = []; let acc = 0; ELS.forEach(e => { acc += e.w; cum.push(acc); });
+  for (let i = 0; i < N; i++) {
+    const r = Math.random() * acc; type[i] = cum.findIndex(c => r <= c);
+    const v = new V3().randomDirection().multiplyScalar(Math.cbrt(Math.random()) * 7.2);
+    pos.set([v.x, v.y, v.z], i * 3); seed[i] = Math.random() * TAU;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, size: .75, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  g.add(pts);
+  const stars = [[-3.2, 2.4, 1], [3.8, -1.6, -1], [.6, 4.6, 0], [-4.6, -3.2, 2], [2.4, 1.2, 3]].map(p => { const s = glow('#ffb86b', 3, 0); s.position.set(...p); g.add(s); return s; });
+  const burst = glow('#fff2c8', 2, 0); g.add(burst);
+  const base = ELS.map(e => new THREE.Color(e.c)), tmp = new THREE.Color(), cur = new Float32Array(N).fill(0);
+  return { update(t, dt) {
+    g.rotation.y = t * .06;
+    const bu = Math.max(0, 1 - Math.abs(age - 72) / 7), sa = smooth(8, 35, age);
+    stars.forEach((s, i) => { s.material.opacity = sa * (.55 + .25 * Math.sin(t * 1.3 + i)); s.scale.setScalar(2.4 + sa * 1.4 + bu * 4); });
+    burst.material.opacity = bu * .5; burst.scale.setScalar(4 + bu * 22);
+    for (let i = 0; i < N; i++) {
+      const e = ELS[type[i]], shown = age >= e.u ? type[i] : (i % 3 ? 0 : 1);
+      cur[i] = lerp(cur[i], age >= e.u ? 1 : 0, .06);
+      tmp.copy(base[shown]);
+      if (shown === type[i] && e.u > 0) tmp.lerp(new THREE.Color('#ffffff'), Math.max(0, 1 - Math.abs(age - e.u - 3) / 6) * .8);
+      const dim = hiEl < 0 || shown === hiEl ? 1 : .12;
+      col.set([tmp.r * dim, tmp.g * dim, tmp.b * dim], i * 3);
+      const k = i * 3, a = seed[i] + t * .25;
+      geo.attributes.position.array[k + 1] += Math.sin(a) * .0025;
+    }
+    geo.attributes.color.needsUpdate = true; geo.attributes.position.needsUpdate = true;
+  } };
+} });
+chips('elch', v => { hiEl = +v; });
+bind('age', v => {
+  age = v;
+  const y = v < 35 ? 'Quelques minutes après le Big Bang' : v < 70 ? 'Dans les étoiles' : 'Après les supernovae';
+  $('#agev').textContent = y;
+  $('#ageout').textContent = v < 35 ? 'Surtout H et He' : v < 70 ? 'C, N, O forgés' : 'P dispersé';
+  $('#ageinfo').textContent = v < 35 ? "les premiers noyaux se forment en quelques minutes ; presque tout est H (≈ 75 % de la masse) et He (≈ 25 %)"
+    : v < 70 ? "la fusion nucléaire dans les étoiles fabrique le carbone, l'azote et l'oxygène"
+    : "les étoiles massives explosent et dispersent les éléments lourds, dont le phosphore, présent dans l'ADN et l'ARN";
+});
+
+/* ───────── 02 · Miller-Urey ───────── */
+let ene = 50, mix = 1, yieldN = 0, sparkFlag = 0, sparkT = 0;
+let mu_api = null;
+addScene({ cam: [0, .4, 17], look: [0, -.2, 0], build(g) {
+  const R = 3.6;
+  const flask = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), new THREE.MeshStandardMaterial({ color: '#88ccff', transparent: true, opacity: .1, roughness: .1, depthWrite: false, side: THREE.DoubleSide }));
+  g.add(flask);
+  const rim = new THREE.Mesh(new THREE.SphereGeometry(R * 1.002, 32, 16), new THREE.MeshBasicMaterial({ color: '#7fd0ff', wireframe: true, transparent: true, opacity: .06, depthWrite: false }));
+  g.add(rim);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.1, 1.3, 40), new THREE.MeshStandardMaterial({ color: '#1e78b4', transparent: true, opacity: .5, roughness: .3, depthWrite: false }));
+  water.position.y = -2.15; g.add(water);
+  const el = (x) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 1.5, 8), new THREE.MeshStandardMaterial({ color: '#c0c8d8', metalness: .8, roughness: .3 })); m.position.set(x, 2.2, 0); m.rotation.z = x < 0 ? -.9 : .9; g.add(m); return m; };
+  el(-1.3); el(1.3);
+  const lab = makeLabel('mélange gazeux', { px: 40, color: '#9fbce8', scale: .65 }); lab.position.set(0, 4.7, 0); g.add(lab);
+  const lw = makeLabel('« océan »', { px: 40, color: '#9fbce8', scale: .65 }); lw.position.set(0, -4.5, 0); g.add(lw);
+  /* gaz */
+  const N = 240, gp = new Float32Array(N * 3), gv = new Float32Array(N * 3), gc = new Float32Array(N * 3);
+  const palMix = [['#9aa7b8', '#7ad1ff', '#ffffff', '#8cc8ff'], ['#d9a066', '#b58bd6', '#8cc8ff', '#8cc8ff']];
+  const setCols = () => { const pal = palMix[mix].map(c => new THREE.Color(c)); for (let i = 0; i < N; i++) { const c = pal[i % 4]; gc.set([c.r, c.g, c.b], i * 3); } gg.attributes.color.needsUpdate = true; };
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(Math.cbrt(Math.random()) * 3.0); v.y = Math.max(v.y, -.9); gp.set([v.x, v.y, v.z], i * 3); gv.set([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], i * 3); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); gg.setAttribute('color', new THREE.BufferAttribute(gc, 3));
+  g.add(new THREE.Points(gg, new THREE.PointsMaterial({ map: glowTex, size: .45, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  /* produits */
+  const M = 120, pp = new Float32Array(M * 3), ps = [];
+  for (let i = 0; i < M; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 2.0; ps.push({ a, r, y: -2.15 + rnd(-.4, .4), s: Math.random() * TAU }); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setDrawRange(0, 0);
+  g.add(new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex, size: .6, color: '#ffd166', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  /* éclair */
+  const LN = 14, lp = new Float32Array(LN * 3), lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
+  const bolt = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#d8f4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(bolt);
+  const flash = glow('#9fe0ff', 6, 0); flash.position.set(0, 1.6, 0); g.add(flash);
+  const fire = () => {
+    for (let i = 0; i < LN; i++) { const u = i / (LN - 1); lp[i * 3] = -1.55 + 3.1 * u + (i && i < LN - 1 ? rnd(-.18, .18) : 0); lp[i * 3 + 1] = 1.7 + Math.sin(u * Math.PI) * .5 * rnd(-.3, 1) + (i && i < LN - 1 ? rnd(-.25, .25) : 0); lp[i * 3 + 2] = 0; }
+    lg.attributes.position.needsUpdate = true; sparkT = 1;
+    const f = mix ? 1 : .07; yieldN = Math.min(M, yieldN + f * (.7 + Math.random() * .8));
+  };
+  mu_api = { fire, setCols, reset() { yieldN = 0; } };
+  setCols();
+  let acc = 0;
+  return { update(t, dt) {
+    for (let i = 0; i < N; i++) {
+      const k = i * 3; let x = gp[k] + gv[k] * dt * .7, y = gp[k + 1] + gv[k + 1] * dt * .7, z = gp[k + 2] + gv[k + 2] * dt * .7;
+      const r = Math.hypot(x, y, z);
+      if (r > 3.2) { gv[k] = -gv[k]; gv[k + 1] = -gv[k + 1]; gv[k + 2] = -gv[k + 2]; }
+      if (y < -1) gv[k + 1] = Math.abs(gv[k + 1]);
+      if (Math.random() < .01) { gv[k] = rnd(-1, 1); gv[k + 1] = rnd(-1, 1); gv[k + 2] = rnd(-1, 1); }
+      gp[k] = x; gp[k + 1] = y; gp[k + 2] = z;
+    }
+    gg.attributes.position.needsUpdate = true;
+    acc += dt * ene / 100 * 1.8; if (acc >= 1) { acc -= 1; fire(); } if (sparkFlag) { sparkFlag = 0; fire(); }
+    sparkT = Math.max(0, sparkT - dt * 3.2); bolt.material.opacity = sparkT; flash.material.opacity = sparkT * .7;
+    const n = Math.floor(yieldN); pg.setDrawRange(0, n);
+    for (let i = 0; i < n; i++) { const p = ps[i]; pp[i * 3] = Math.cos(p.a + t * .15) * p.r; pp[i * 3 + 1] = p.y + Math.sin(t * 1.2 + p.s) * .12; pp[i * 3 + 2] = Math.sin(p.a + t * .15) * p.r * .6; }
+    pg.attributes.position.needsUpdate = true;
+    const o = $('#yout'); if (o) { o.textContent = n + ' molécules organiques'; }
+  } };
+} });
+bind('ene', v => { ene = v; $('#enev').textContent = v === 0 ? 'aucune' : v < 40 ? 'faible' : v < 75 ? 'moyenne' : 'forte'; });
+chips('mixch', v => { mix = +v; mu_api && mu_api.setCols(); $('#yinfo').textContent = mix ? 'gaz réducteurs : les étincelles les transforment facilement' : 'gaz neutres : très peu de molécules formées'; });
+$('#spark').onclick = () => { sparkFlag = 1; };
+$('#vide').onclick = () => { mu_api.reset(); };
+
+/* ───────── 03 · nucléotide ───────── */
+const BASES = { A: '#4ad1ff', U: '#ffd166', G: '#7cff6b', C: '#ff6b9a' }, COMP = { A: 'U', U: 'A', G: 'C', C: 'G' };
+let seq = [], pairing = false, assem = 100, pend = 'A', n3 = null;
+const SP = 1.9, MAXN = 6;
+addScene({ cam: [0, -.8, 19], look: [0, -2.2, 0], build(g) {
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .4, metalness: .1, emissive: c, emissiveIntensity: .25 });
+  const mkBase = (L) => {
+    const grp = new THREE.Group(), c = BASES[L], pur = L === 'A' || L === 'G';
+    const hex = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .22, 6), mat(c)); hex.rotation.x = Math.PI / 2; grp.add(hex);
+    if (pur) { const pen = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .22, 5), mat(c)); pen.rotation.x = Math.PI / 2; pen.position.x = .72; grp.add(pen); grp.position.x = -.36; const w = new THREE.Group(); w.add(grp); return w; }
+    const w = new THREE.Group(); w.add(grp); return w;
+  };
+  const mkSlot = (flip) => {
+    const o = { root: new THREE.Group(), flip };
+    o.P = new THREE.Mesh(new THREE.SphereGeometry(.34, 20, 14), mat('#ff9a3c')); o.root.add(o.P);
+    o.S = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, .26, 5), mat('#c9c9d8')); o.S.rotation.x = Math.PI / 2; o.root.add(o.S);
+    o.B = {}; Object.keys(BASES).forEach(L => { const b = mkBase(L); b.visible = false; o.B[L] = b; o.root.add(b); });
+    o.lab = makeLabel('A', { px: 56, color: '#050810', scale: .55 }); o.root.add(o.lab);
+    o.root.visible = false; g.add(o.root); return o;
+  };
+  const top = [], bot = []; for (let i = 0; i < MAXN; i++) { top.push(mkSlot(false)); bot.push(mkSlot(true)); }
+  const bbGeo = () => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXN * 2 * 3), 3)); return gg; };
+  const bb1 = new THREE.Line(bbGeo(), new THREE.LineBasicMaterial({ color: '#ffb36b', transparent: true, opacity: .8 })), bb2 = new THREE.Line(bbGeo(), new THREE.LineBasicMaterial({ color: '#ffb36b', transparent: true, opacity: .8 }));
+  g.add(bb1, bb2);
+  const hb = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXN * 2 * 3), 3)), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 })); g.add(hb);
+  const tag = makeLabel('brin copié', { px: 40, color: '#9fbce8', scale: .6 }); g.add(tag);
+  const state = top.concat(bot).map(() => ({ e: 1 }));
+  n3 = { refresh() {
+    top.forEach((s, i) => { const on = i < seq.length; s.root.visible = on; if (on) { Object.entries(s.B).forEach(([L, m]) => m.visible = L === seq[i]); s.lab.set(seq[i]); } });
+    bot.forEach((s, i) => { const on = pairing && i < seq.length; s.root.visible = on; if (on) { const L = COMP[seq[i]]; Object.entries(s.B).forEach(([L2, m]) => m.visible = L2 === L); s.lab.set(L); } });
+  } };
+  return { update(t, dt) {
+    const n = seq.length, ex = (1 - assem / 100) * 2.6, W = (n - 1) * SP / 2;
+    const place = (arr, y0, sgn, bbl) => {
+      const p = bbl.geometry.attributes.position.array; let c = 0;
+      arr.forEach((s, i) => {
+        if (!s.root.visible) return;
+        const X = i * SP - W, st = state[arr === top ? i : MAXN + i]; st.e = lerp(st.e, ex, 1 - Math.exp(-dt * 6));
+        const e = st.e;
+        s.S.position.set(X, y0, 0); s.P.position.set(X - .85 - e * .6, y0 + sgn * (.62 + e * .9), 0);
+        const by = y0 - sgn * (1.25 + e * .9);
+        Object.values(s.B).forEach(m => m.position.set(X, by, 0)); s.lab.position.set(X + ((arr === top ? seq[i] : COMP[seq[i]]) === 'A' || (arr === top ? seq[i] : COMP[seq[i]]) === 'G' ? -.36 : 0), by, .3);
+        s.B.A.position.x = s.B.G.position.x = X + .0; /* purine déjà décalée dans le groupe */
+        p.set([X - .85 - e * .6, y0 + sgn * (.62 + e * .9), 0], c * 3); c++; p.set([X, y0, 0], c * 3); c++;
+      });
+      bbl.geometry.setDrawRange(0, c); bbl.geometry.attributes.position.needsUpdate = true;
+    };
+    place(top, 0, 1, bb1); place(bot, -5.6, -1, bb2);
+    const h = hb.geometry.attributes.position.array; let c = 0;
+    if (pairing) for (let i = 0; i < n; i++) { const X = i * SP - W; const e = state[i].e; h.set([X, -1.25 - e * .9 + .45, 0], c * 3); c++; h.set([X, -5.6 + 1.25 + e * .9 - .45, 0], c * 3); c++; }
+    hb.geometry.setDrawRange(0, c); hb.geometry.attributes.position.needsUpdate = true; hb.visible = pairing && n > 0;
+    tag.visible = pairing && n > 0; tag.position.set(0, -7.9, 0);
+  } };
+} });
+const upd3 = () => {
+  n3.refresh();
+  $('#seq').textContent = seq.length ? "5′–" + seq.join('') + "–3′" : 'Chaîne vide';
+  $('#cseq').textContent = pairing && seq.length ? "brin complémentaire : 3′–" + seq.map(x => COMP[x]).join('') + "–5′" : seq.length < MAXN ? 'ajoute des bases (maximum ' + MAXN + ')' : 'chaîne complète';
+  $('#pair').classList.toggle('on', pairing);
+};
+bind('as', v => { assem = v; $('#asv').textContent = v === 100 ? 'assemblé' : v === 0 ? 'pièces séparées' : v + ' %'; });
+chips('bsch', v => { pend = v; });
+$('#add').onclick = () => { if (seq.length < MAXN) { seq.push(pend); upd3(); } };
+$('#pair').onclick = () => { pairing = !pairing; upd3(); };
+$('#clr').onclick = () => { seq = []; pairing = false; upd3(); };
+seq = ['A', 'U', 'G']; upd3();
+
+/* ───────── 04 · membrane ───────── */
+let conc = 10, captured = false;
+addScene({ cam: [0, 0, 17], look: [0, 0, 0], build(g) {
+  const N = 360, dis = new Float32Array(N * 3), sh = new Float32Array(N * 3), dir = new Float32Array(N * 3), tdis = new Float32Array(N * 3);
+  const hp = new Float32Array(N * 3), tp = new Float32Array(N * 6), ph = new Float32Array(N);
+  const Rout = 3.6, Rin = 2.1, Rend = 2.85;
+  for (let i = 0; i < N; i++) {
+    const outer = i % 2 === 0, k = Math.floor(i / 2), M = N / 2, y = 1 - 2 * (k + .5) / M, rr = Math.sqrt(1 - y * y), th = k * 2.399963;
+    const d = new V3(Math.cos(th) * rr, y, Math.sin(th) * rr);
+    const head = d.clone().multiplyScalar(outer ? Rout : Rin), tail = d.clone().multiplyScalar(Rend);
+    sh.set([head.x, head.y, head.z], i * 3); dir.set([tail.x, tail.y, tail.z], i * 3);
+    dis.set([rnd(-8, 8), rnd(-5.5, 5.5), rnd(-4, 4)], i * 3); const rd = new V3().randomDirection().multiplyScalar(.75); tdis.set([rd.x, rd.y, rd.z], i * 3); ph[i] = Math.random() * TAU;
+  }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3));
+  g.add(new THREE.Points(hg, new THREE.PointsMaterial({ map: glowTex, size: .5, color: '#00d4ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3));
+  g.add(new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: '#ff8a4c', transparent: true, opacity: .75 })));
+  const R = 7, rn = []; for (let i = 0; i < R; i++) { const s = glow('#b58bff', .6, .9); g.add(s); rn.push({ s, a: Math.random() * TAU, r: Math.random() * 1.2, w: new V3(rnd(-7, 7), rnd(-4, 4), rnd(-2, 2)), ph: Math.random() * TAU }); }
+  const wat = glow('#1e78b4', 12, .0); g.add(wat);
+  let f = conc / 100;
+  return { update(t, dt) {
+    f = lerp(f, conc / 100, 1 - Math.exp(-dt * 3));
+    const fa = smooth(.22, .8, f);
+    for (let i = 0; i < N; i++) {
+      const rthr = (i / N), on = rthr < fa * 1.0 ? 1 : 0, k = i * 3, tk = i * 6;
+      const wob = Math.sin(t * .8 + ph[i]) * .5;
+      const tgt = on ? 1 : 0; ph[i] += 0;
+      const s = on ? smooth(0, 1, clamp((fa - rthr) * 6, 0, 1)) : 0;
+      const dx = dis[k] + Math.sin(t * .4 + ph[i]) * .6, dy = dis[k + 1] + Math.cos(t * .35 + ph[i]) * .6, dz = dis[k + 2] + wob * .4;
+      const x = lerp(dx, sh[k], s), y = lerp(dy, sh[k + 1], s), z = lerp(dz, sh[k + 2], s);
+      hp[k] = x; hp[k + 1] = y; hp[k + 2] = z;
+      tp[tk] = x; tp[tk + 1] = y; tp[tk + 2] = z;
+      tp[tk + 3] = lerp(x + tdis[k], dir[k], s); tp[tk + 4] = lerp(y + tdis[k + 1], dir[k + 1], s); tp[tk + 5] = lerp(z + tdis[k + 2], dir[k + 2], s);
+    }
+    hg.attributes.position.needsUpdate = true; tg.attributes.position.needsUpdate = true;
+    const closed = fa > .95;
+    rn.forEach(o => {
+      const inside = captured && closed;
+      const tx = inside ? Math.cos(o.a + t * .5) * o.r : o.w.x + Math.sin(t * .3 + o.ph) * 1.2, ty = inside ? Math.sin(o.a * 1.7 + t * .4) * o.r * .8 : o.w.y + Math.cos(t * .27 + o.ph) * 1.2, tz = inside ? Math.sin(o.a + t * .3) * o.r * .6 : o.w.z;
+      o.s.position.x = lerp(o.s.position.x, tx, 1 - Math.exp(-dt * 2)); o.s.position.y = lerp(o.s.position.y, ty, 1 - Math.exp(-dt * 2)); o.s.position.z = lerp(o.s.position.z, tz, 1 - Math.exp(-dt * 2));
+      o.s.visible = captured;
+    });
+    g.rotation.y = t * .08;
+  } };
+} });
+bind('co', v => {
+  conc = v; const f = smooth(.22, .8, v / 100);
+  $('#cov').textContent = v < 25 ? 'faible' : v < 65 ? 'moyenne' : 'élevée';
+  $('#coout').textContent = f < .15 ? 'Molécules dispersées' : f < .95 ? 'Amas en formation' : 'Vésicule fermée';
+  $('#coinfo').textContent = f < .95 ? 'sous un seuil de concentration, les molécules restent isolées dans l’eau' : 'têtes vers l’eau, queues vers l’intérieur : une double couche enferme un volume';
+});
+$('#cap').onclick = () => { captured = !captured; $('#cap').classList.toggle('on', captured); $('#cap').textContent = captured ? "Libérer l'ARN" : "Piéger de l'ARN"; };
+
+/* ───────── 05 · réplication et sélection ───────── */
+let mu = .2, sel = 1, running = true, gen = 0, pop = [], hist = [], POP = 64, f5 = null;
+const resetPop = () => { pop = Array(POP).fill(.3); hist = [.3]; gen = 0; };
+const stepGen = () => {
+  const w = pop.map(f => (sel ? f * f : 1) + 1e-6), tot = w.reduce((a, b) => a + b, 0), next = [];
+  for (let i = 0; i < POP; i++) {
+    let r = Math.random() * tot, j = 0; while (j < POP - 1 && (r -= w[j]) > 0) j++;
+    next.push(clamp(pop[j] + gauss() * .3 * mu - .9 * mu * mu, 0, 1));
+  }
+  pop = next; gen++; hist.push(pop.reduce((a, b) => a + b, 0) / POP); if (hist.length > 90) hist.shift();
+};
+resetPop();
+addScene({ cam: [0, -1.4, 23], look: [0, -1.4, 0], build(g) {
+  const meshes = [], gm = new THREE.SphereGeometry(.4, 20, 14);
+  for (let i = 0; i < POP; i++) { const m = new THREE.Mesh(gm, new THREE.MeshStandardMaterial({ roughness: .35, emissiveIntensity: .55 })); m.position.set((i % 8 - 3.5) * 1.15, 4.1 - Math.floor(i / 8) * 1.0 + 0, 0); g.add(m); meshes.push(m); }
+  const PL = 90, lp = new Float32Array(PL * 3), lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
+  const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#00d4ff' })); g.add(line);
+  const frame = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new V3(-5, -7.6, 0), new V3(5, -7.6, 0), new V3(5, -4.6, 0), new V3(-5, -4.6, 0)]), new THREE.LineBasicMaterial({ color: '#334', transparent: true, opacity: .8 })); g.add(frame);
+  const lab = makeLabel('efficacité moyenne', { px: 36, color: '#9fbce8', scale: .6 }); lab.position.set(0, -4.2, 0); g.add(lab);
+  const col = new THREE.Color();
+  let acc = 0;
+  f5 = { redraw() { } };
+  return { update(t, dt) {
+    if (running) { acc += dt; if (acc > .45) { acc = 0; stepGen(); } }
+    meshes.forEach((m, i) => { const f = pop[i]; col.setHSL(.62 - .6 * f, .85, .2 + .4 * f); m.material.color.copy(col); m.material.emissive.copy(col); m.scale.setScalar(.65 + .55 * f); m.position.z = Math.sin(t * 1.2 + i) * .05; });
+    const n = hist.length; for (let i = 0; i < n; i++) { lp[i * 3] = -5 + 10 * (i / (PL - 1)); lp[i * 3 + 1] = -7.6 + 3 * hist[i]; lp[i * 3 + 2] = 0; }
+    lg.setDrawRange(0, n); lg.attributes.position.needsUpdate = true;
+    const mean = hist[hist.length - 1];
+    $('#genout').textContent = 'Génération ' + gen;
+    $('#geninfo').textContent = 'efficacité moyenne : ' + Math.round(mean * 100) + ' %' + (mu > .7 ? ' · trop d’erreurs : l’information se perd' : sel ? '' : ' · sans tri, rien ne progresse');
+  } };
+} });
+bind('mu', v => { mu = v / 100; $('#muv').textContent = v < 25 ? 'faible' : v < 60 ? 'moyen' : 'élevé'; });
+chips('slch', v => { sel = +v; });
+$('#run').onclick = () => { running = !running; $('#run').classList.toggle('on', running); $('#run').textContent = running ? '⏸ Pause' : '▶ Lancer'; };
+$('#step').onclick = () => { stepGen(); };
+$('#rst').onclick = () => { resetPop(); };
+
+start();
+</script>
+</body>
+</html>
