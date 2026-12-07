@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabbataï Tsevi et l'année 1666</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--a:#e8b84a;--b:#8b6bff;--bg:#05040a;--text:#c4bcd0;--hi:#fbf6ea;--dim:#7d7690}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+::selection{background:rgba(255,255,255,.2)}
+button{font-family:inherit;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.back{color:var(--text);text-decoration:none;font-size:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);transition:.2s}
+.back:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;padding:0;transition:.3s}
+#dots button.on{background:var(--a);border-color:var(--a);box-shadow:0 0 10px var(--a);transform:scale(1.35)}
+.scene{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:90px 7vw;pointer-events:none}
+.scene.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(430px,100%);padding:24px 26px;border-radius:20px;background:rgba(7,10,20,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 30px 70px -30px rgba(0,0,0,.9);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.scene.in .card{opacity:1;transform:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+h1,h2{color:var(--hi);letter-spacing:-.02em;line-height:1.15}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--text);margin-bottom:12px}
+.card p em{color:var(--hi);font-style:normal;border-bottom:1px dotted var(--a)}
+.card small,.note{display:block;font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:10px}
+.ctl{margin:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.ctl label b{color:var(--hi);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--a);box-shadow:0 0 14px var(--a);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--a);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--hi);font-size:13px;font-weight:500;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);border-color:var(--a)}
+.btn.on{background:var(--a);color:#050810;border-color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;transition:.2s}
+.chip:hover{border-color:var(--a);color:#fff}
+.chip.on{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:var(--a);color:#fff}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;color:var(--text);min-height:56px}
+.out .big{display:block;font-size:26px;font-weight:700;color:var(--hi);letter-spacing:-.01em;line-height:1.2}
+.out .mono{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.src{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.5}
+.src a{color:var(--text)}
+.nogl .card{opacity:1;transform:none;background:rgba(7,10,20,.95)}
+.nogl .scene{min-height:auto;padding:30px 7vw}
+@media (max-width:820px){
+  .scene,.scene.r{align-items:flex-end;justify-content:center;padding:90px 14px 5vh}
+  .card{padding:18px 18px}
+  #dots{right:6px}
+  .ttl{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header class="top"><a class="back" href="index.html">← La Pensine</a><span class="ttl">Sabbataï Tsevi · 1666</span></header>
+<nav id="dots"></nav>
+
+<section class="scene l" data-t="Une vie"><div class="card">
+  <div class="eyebrow">01 · Une vie, 1626 – 1676</div>
+  <h2>Un mystique de Smyrne devenu messie proclamé</h2>
+  <p>Sabbataï Tsevi naît à Smyrne (Izmir), dans l'Empire ottoman. Kabbaliste, il va, pendant une quarantaine d'années, de l'ascèse solitaire à un mouvement qui secoue les communautés juives d'Europe et du Proche-Orient. Fais défiler les années.</p>
+  <div class="ctl"><label>Année <b id="yrv"></b></label><input type="range" id="yr" min="1626" max="1676" step="1" value="1626"></div>
+  <div class="out"><span class="big" id="yrt"></span><span class="mono" id="yrd"></span></div>
+  <small>Les récits de sa vie viennent en partie de ses disciples et de ses adversaires ; certaines dates varient selon les sources.</small>
+</div></section>
+
+<section class="scene r" data-t="La nouvelle voyage"><div class="card">
+  <div class="eyebrow">02 · La diffusion de la nouvelle</div>
+  <h2>Des lettres, et le monde juif bascule</h2>
+  <p>En 1665, à Gaza, le jeune Nathan annonce que Sabbataï est le messie. Ses lettres, copiées et relayées, atteignent en quelques mois Le Caire, Constantinople, Venise, Amsterdam, Hambourg, Londres. Puis arrive une autre nouvelle, en septembre 1666.</p>
+  <div class="ctl"><label>Temps <b id="mpv"></b></label><input type="range" id="mp" min="0" max="100" value="0"></div>
+  <button class="btn" id="mpplay">▶ Lancer</button>
+  <div class="out"><span class="big" id="mpt"></span><span class="mono" id="mpd"></span></div>
+  <small>Les villes concernées sont réelles ; le rythme de diffusion est indicatif, pas une chronologie exacte.</small>
+</div></section>
+
+<section class="scene l" data-t="L'année 1666"><div class="card">
+  <div class="eyebrow">03 · Le cercle de 1666</div>
+  <h2>Une année chargée de signes</h2>
+  <p>Pour de nombreux chrétiens, 666 évoque la « Bête » de l'Apocalypse, et 1666 inquiète après la peste de 1665. Chez les juifs, l'année est attendue pour d'autres raisons. Voici ce qui se passe, mois par mois.</p>
+  <div class="chips" id="lych">
+    <button class="chip on" data-v="all">Tout</button>
+    <button class="chip" data-v="s"><i style="background:#e8b84a"></i>Sabbataï</button>
+    <button class="chip" data-v="w"><i style="background:#ff6b4a"></i>Le monde</button>
+  </div>
+  <div class="ctl"><label>Mois <b id="mov"></b></label><input type="range" id="mo" min="1" max="12" step="1" value="9"></div>
+  <div class="out"><span class="big" id="mot"></span><span class="mono" id="mod"></span></div>
+  <small>Septembre : deux événements à quelques jours d'écart, sans lien établi. Dates anglaises en calendrier julien (+10 jours).</small>
+</div></section>
+
+<section class="scene r" data-t="Les personnes clés"><div class="card">
+  <div class="eyebrow">04 · Un réseau d'alliés et d'adversaires</div>
+  <h2>Qui l'a soutenu, qui l'a combattu ?</h2>
+  <p>Un mouvement ne tient pas sur un seul homme. Nathan de Gaza est le prophète, Raphaël Joseph Halabi un riche protecteur au Caire, Samuel Primo un secrétaire. En face, des rabbins comme Jacob Sasportas, et le pouvoir ottoman. Touche une figure pour en savoir plus.</p>
+  <div class="chips" id="nwch">
+    <button class="chip on" data-v="all">Tous</button>
+    <button class="chip" data-v="s"><i style="background:#e8b84a"></i>Soutiens</button>
+    <button class="chip" data-v="o"><i style="background:#ff6b8a"></i>Opposition</button>
+    <button class="chip" data-v="p"><i style="background:#8fa3c0"></i>Pouvoir ottoman</button>
+  </div>
+  <div class="out"><span class="big" id="nwt"></span><span class="mono" id="nwd"></span></div>
+</div></section>
+
+<section class="scene l" data-t="Après septembre"><div class="card">
+  <div class="eyebrow">05 · Après la conversion</div>
+  <h2>Trois façons de comprendre l'incompréhensible</h2>
+  <p>Le 16 septembre 1666, devant le sultan Mehmed IV, Sabbataï choisit l'islam et prend le nom d'Aziz Mehmed Efendi. Pour beaucoup, c'est un effondrement. Pour d'autres, un mystère. Pour quelques-uns, une voie à suivre. Fais avancer le temps.</p>
+  <div class="ctl"><label>Avant / après <b id="spv"></b></label><input type="range" id="sp" min="0" max="100" value="0"></div>
+  <div class="chips" id="spch">
+    <button class="chip on" data-v="0"><i style="background:#7e9bbd"></i>Désillusion</button>
+    <button class="chip" data-v="1"><i style="background:#b093ff"></i>La foi maintenue</button>
+    <button class="chip" data-v="2"><i style="background:#ff8a4c"></i>Suivre dans l'islam</button>
+  </div>
+  <div class="out"><span class="big" id="spt"></span><span class="mono" id="spd"></span></div>
+  <small>Schéma : les trois courants ne sont pas à l'échelle, on ne dispose pas de chiffres fiables.</small>
+</div></section>
+
+<section class="scene r" data-t="L'héritage"><div class="card">
+  <div class="eyebrow">06 · Les liens et l'influence</div>
+  <h2>Ce qui a prolongé le mouvement</h2>
+  <p>Sabbataï meurt en exil en 1676, mais le sabbatéisme continue : chez les Dönmeh, chez des théologiens, et jusqu'à Jacob Frank au XVIIIe siècle (qui aura sa propre page). D'autres liens, avec le hassidisme ou la modernité juive, sont <em>débattus</em> entre historiens.</p>
+  <div class="chips" id="hrch">
+    <button class="chip on" data-v="all">Tout</button>
+    <button class="chip" data-v="d">Établi</button>
+    <button class="chip" data-v="h">Thèses débattues</button>
+  </div>
+  <div class="out"><span class="big" id="hrt"></span><span class="mono" id="hrd"></span></div>
+  <small>Trait plein : lien documenté. Trait pointillé : thèse discutée.</small>
+  <div class="src">Repères : G. Scholem, <i>Sabbatai Sevi</i> (Princeton, 1976) · Encyclopædia Britannica · Encyclopaedia Judaica · History Today · Center for Online Judaic Studies · Jewish Women's Archive · P. Maciejko, <i>Sabbatian Heresy</i>.</div>
+</div></section>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ═════════ kit commun (scènes 3D liées au défilement) ═════════ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { a: new THREE.Color(css('--a')), b: new THREE.Color(css('--b')) };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+try { await Promise.race([document.fonts.load('600 40px Outfit'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+const canvas = $('#gl');
+let renderer = null, composer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(css('--bg'));
+scene.fog = new THREE.FogExp2(css('--bg'), 0.016);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+scene.add(new THREE.AmbientLight('#9db0e8', 0.55));
+const keyLight = new THREE.DirectionalLight('#ffffff', 0.9); keyLight.position.set(4, 8, 6); scene.add(keyLight);
+
+function canvasTex(draw, s = 128) {
+  const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex((g, s) => {
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+});
+function glow(color, size = 1, op = .8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }));
+  s.scale.setScalar(size); return s;
+}
+function makeLabel(text, { px = 56, color = '#ffffff', scale = 1 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cur = null;
+  sp.set = t => {
+    if (sp.userData.cur === t) return; sp.userData.cur = t;
+    g.font = `600 ${px}px Outfit, sans-serif`;
+    const w = Math.ceil(g.measureText(t).width) + 40; c.width = w; c.height = Math.ceil(px * 1.6);
+    g.font = `600 ${px}px Outfit, sans-serif`; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.fillText(t, w / 2, c.height / 2 + 2);
+    tex.dispose(); tex.needsUpdate = true; sp.scale.set(w / px * .5 * scale, c.height / px * .5 * scale, 1);
+  };
+  sp.set(text); return sp;
+}
+
+/* fond d'étoiles */
+{
+  const N = 900, p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const v = new V3().randomDirection().multiplyScalar(40 + Math.random() * 90); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: .8, color: '#7d8cc0', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  scene.add(stars); scene.userData.stars = stars;
+}
+
+if (renderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.2));
+  composer.addPass(new OutputPass());
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+}
+
+/* souris, picking */
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+const ray = new THREE.Raycaster(), m2 = new THREE.Vector2();
+function pickAt(e, objs) {
+  m2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m2, camera); return ray.intersectObjects(objs, false)[0];
+}
+
+/* scènes */
+const SC = []; let cur = 0;
+function addScene({ cam = [0, 0, 10], look = [0, 0, 0], build }) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const o = { g, cam: new V3(...cam), look: new V3(...look), k: 0, i: SC.length, api: {} };
+  o.api = build(g, o) || {}; g.traverse(x => { x.frustumCulled = false; }); SC.push(o); return o;
+}
+
+/* petits outils d'interface */
+function bind(id, fn, ev = 'input') { const el = document.getElementById(id); el.addEventListener(ev, () => fn(+el.value, el)); fn(+el.value, el); return el; }
+function chips(containerId, fn, startIdx = 0) {
+  const box = document.getElementById(containerId), bs = $$('.chip', box);
+  bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v ?? i, b, i); }));
+  if (bs[startIdx]) bs[startIdx].click();
+}
+let NOW = 0;
+let _ac = null;
+function audio() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) _ac = new C(); } if (_ac && _ac.state === 'suspended') _ac.resume(); return _ac; }
+function noiseBuffer(ac, sec = 2) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+/* boucle */
+function start() {
+  const secs = $$('.scene');
+  const dots = $('#dots');
+  secs.forEach((s, i) => { const b = document.createElement('button'); b.title = s.dataset.t || ''; b.setAttribute('aria-label', s.dataset.t || 'scène ' + (i + 1)); b.onclick = () => s.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); dots.appendChild(b); });
+  const setCur = i => { cur = i; $$('#dots button').forEach((b, j) => b.classList.toggle('on', j === i)); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setCur(secs.indexOf(e.target)); } }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .12 });
+  secs.forEach(s => { io.observe(s); io2.observe(s); });
+  setCur(0);
+  if (!renderer) return;
+  secs.forEach(s => s.classList.add('in'));
+  const resize = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock(), look = new V3(), tp = new V3();
+  let t = 0, ox = 0, oy = 0; camera.position.copy(SC[0].cam); look.copy(SC[0].look);
+  function frame() {
+    requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), .05); t += dt; NOW = t;
+    const s = SC[cur], narrow = innerWidth < 820, W = innerWidth, H = innerHeight;
+    const right = secs[cur] && secs[cur].classList.contains('r');
+    ox = lerp(ox, narrow ? 0 : (right ? .2 : -.2) * W, 1 - Math.exp(-dt * 3));
+    oy = lerp(oy, narrow ? .2 * H : 0, 1 - Math.exp(-dt * 3));
+    camera.setViewOffset(W, H, ox, oy, W, H);
+    tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
+    camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    SC.forEach(o => {
+      o.k = lerp(o.k, o.i === cur ? 1 : 0, 1 - Math.exp(-dt * 4.5));
+      o.g.visible = o.k > .02;
+      if (o.g.visible) { o.g.scale.setScalar(.82 + .18 * o.k); o.api.update && o.api.update(t, dt, o.k); }
+    });
+    scene.userData.stars.rotation.y += dt * .006;
+    composer.render();
+  }
+  frame();
+}
+
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const GOLD = new THREE.Color('#e8b84a'), VIO = new THREE.Color('#8b6bff'), DIMC = new THREE.Color('#5a5470');
+const dot = (c, r = .22) => new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .6, roughness: .4 }));
+function curveLine(pts, color, op = .6, dashed = false) {
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = dashed ? new THREE.LineDashedMaterial({ color, transparent: true, opacity: op, dashSize: .25, gapSize: .2 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: op });
+  const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); return l;
+}
+
+/* ───────── 01 · une vie ───────── */
+const LIFE = [
+  [1626, 'Naissance à Smyrne', "Famille de négociants ; son père est l'agent d'une maison de commerce anglaise. Il reçoit une éducation talmudique, puis se tourne vers la kabbale."],
+  [1648, 'Il se proclame messie', "Selon les récits, il prononce le Nom divin et se présente comme le messie. 1648 était une date annoncée par une lecture du Zohar. La même année commencent les massacres de Chmielnicki en Pologne-Ukraine, qui avivent l'attente."],
+  [1652, 'Banni de Smyrne', "Ses pratiques choquent les rabbins : il est expulsé de la ville (vers 1651-1654 selon les sources) et erre dans le monde ottoman."],
+  [1658, 'À Constantinople', "Il circule entre la Grèce, Salonique et la capitale, entouré de quelques disciples."],
+  [1662, 'Jérusalem, puis Le Caire', "Il rencontre Raphaël Joseph Halabi, riche haut responsable juif d'Égypte, qui devient son protecteur."],
+  [1664, 'Il épouse Sarah', "Au Caire, il épouse Sarah, une jeune femme venue d'Europe, dont la vie antérieure fait l'objet de récits contradictoires."],
+  [1665, 'Nathan le proclame', "À Gaza, le jeune kabbaliste Nathan déclare avoir eu une vision : Sabbataï est le messie. Des lettres partent vers toute la diaspora. À l'automne, Sabbataï rentre à Smyrne, acclamé."],
+  [1666, 'Arrestation, puis islam', "Arrêté à son arrivée près de Constantinople, enfermé à Gallipoli, il est conduit devant le sultan à Andrinople en septembre. Il choisit de se convertir à l'islam."],
+  [1676, 'Mort en exil', "Exilé à Dulcigno (Ulcinj, aujourd'hui au Monténégro), il meurt vers le 17 septembre 1676. Nathan de Gaza lui survit jusqu'en 1680."],
+];
+let yr = 1626;
+addScene({ cam: [0, .8, 19], look: [0, 0, 0], build(g) {
+  const X = y => -6.4 + 12.8 * (y - 1626) / 50, Y = y => Math.sin((y - 1626) * .22) * 1.4;
+  const pts = []; for (let y = 1626; y <= 1676.01; y += .5) pts.push(new V3(X(y), Y(y), Math.cos((y - 1626) * .22) * .8));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 200, .04, 8), new THREE.MeshBasicMaterial({ color: '#5a5470', transparent: true, opacity: .7 })));
+  const nodes = LIFE.map(e => {
+    const p = new V3(X(e[0]), Y(e[0]), Math.cos((e[0] - 1626) * .22) * .8); const m = dot('#5a5470', .28); m.position.copy(p); g.add(m);
+    const l = makeLabel(String(e[0]), { px: 34, color: '#b8aed0', scale: .55 }); l.position.set(p.x, p.y - .95, p.z); g.add(l); return { m, e };
+  });
+  const mk = glow('#ffd77a', 2.6, .95), mkb = dot('#ffe9b0', .16); g.add(mk, mkb);
+  const big = makeLabel('1626', { px: 80, color: '#fbf6ea', scale: 1.0 }); big.position.set(0, 4.3, 0); g.add(big);
+  const trail = new THREE.Mesh(new THREE.TubeGeometry(curve, 200, .07, 8), new THREE.MeshBasicMaterial({ color: '#e8b84a' }));
+  trail.geometry.setDrawRange(0, 0); g.add(trail);
+  const idxCount = trail.geometry.index.count;
+  return { update(t) {
+    const u = clamp((yr - 1626) / 50, 0, 1), p = curve.getPoint(u);
+    mk.position.copy(p); mkb.position.copy(p); mk.scale.setScalar(2.4 + Math.sin(t * 3) * .3);
+    trail.geometry.setDrawRange(0, Math.floor(idxCount * u / 3) * 3);
+    nodes.forEach(n => { const on = n.e[0] <= yr; n.m.material.color.set(on ? '#e8b84a' : '#5a5470'); n.m.material.emissive.set(on ? '#e8b84a' : '#2a2540'); n.m.scale.setScalar(on ? 1 + .25 * Math.max(0, 1 - Math.abs(yr - n.e[0]) / 3) : .8); });
+    big.set(String(yr)); g.rotation.y = Math.sin(t * .2) * .08;
+  } };
+} });
+bind('yr', v => {
+  yr = v; $('#yrv').textContent = v;
+  let e = LIFE[0]; LIFE.forEach(x => { if (x[0] <= v) e = x; });
+  $('#yrt').textContent = e[1]; $('#yrd').textContent = e[2];
+});
+
+/* ───────── 02 · diffusion ───────── */
+const CITIES = [ /* nom, lon, lat, t_on, origine */
+  ['Gaza', 34.5, 31.5, 0, -1], ['Jérusalem', 35.2, 31.8, 6, 0], ['Le Caire', 31.2, 30.0, 12, 0], ['Smyrne', 27.1, 38.4, 26, 0],
+  ['Constantinople', 29.0, 41.0, 30, 3], ['Salonique', 22.9, 40.6, 34, 3], ['Venise', 12.3, 45.4, 40, 5], ['Livourne', 10.3, 43.5, 42, 5],
+  ['Amsterdam', 4.9, 52.4, 47, 6], ['Hambourg', 10.0, 53.5, 49, 8], ['Londres', -0.1, 51.5, 54, 8], ['Andrinople', 26.5, 41.7, 99, 4],
+];
+let mpT = 0, playing = false;
+addScene({ cam: [0, 0, 25], look: [0, 0, 0], build(g) {
+  const P = (lo, la) => new V3((lo - 17) * .44, (la - 41.5) * .52, 0);
+  /* grille de repères */
+  { const gp = []; for (let lo = -5; lo <= 40; lo += 5) for (let la = 25; la <= 58; la += 3) gp.push(P(lo, la));
+    const gg = new THREE.BufferGeometry().setFromPoints(gp); g.add(new THREE.Points(gg, new THREE.PointsMaterial({ size: .09, color: '#4a4560', transparent: true, opacity: .6 }))); }
+  const nodes = CITIES.map(c => {
+    const p = P(c[1], c[2]), m = dot('#5a5470', c[0] === 'Andrinople' ? .2 : .26); m.position.copy(p); g.add(m);
+    const h = glow('#e8b84a', 2.2, 0); h.position.copy(p); g.add(h);
+    const l = makeLabel(c[0], { px: 40, color: '#d6cfe6', scale: .62 }); l.position.set(p.x + (c[0] === 'Smyrne' || c[0] === 'Gallipoli' ? -1.5 : 1.3) * 1, p.y + (c[0] === 'Gaza' ? -.7 : .6), 0); g.add(l);
+    return { c, p, m, h, a: 0 };
+  });
+  const arcs = []; nodes.forEach((n, i) => {
+    const o = n.c[4]; if (o < 0) return; const A = nodes[o].p, B = n.p, mid = A.clone().lerp(B, .5); mid.z += A.distanceTo(B) * .18; mid.y += A.distanceTo(B) * .08;
+    const cv = new THREE.QuadraticBezierCurve3(A, mid, B); const ln = curveLine(cv.getPoints(30), '#e8b84a', 0); g.add(ln); arcs.push({ cv, ln, to: i });
+  });
+  const PER = 7, NP = arcs.length * PER, pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
+  g.add(new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex, size: .5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const ed = nodes.find(n => n.c[0] === 'Andrinople');
+  const convT = n => 85 + Math.min(15, n.p.distanceTo(ed.p) * 1.0);
+  return { update(t, dt) {
+    nodes.forEach(n => {
+      const on = n.c[0] === 'Andrinople' ? mpT >= 84 : mpT >= n.c[3], conv = mpT >= convT(n) && n.c[0] !== 'Andrinople' ? 1 : (n.c[0] === 'Andrinople' && mpT >= 84 ? 1 : 0);
+      n.a = lerp(n.a, on ? 1 : 0, .1);
+      const col = new THREE.Color().copy(DIMC).lerp(conv ? VIO : GOLD, n.a);
+      n.m.material.color.copy(col); n.m.material.emissive.copy(col); n.m.scale.setScalar(.8 + .5 * n.a);
+      n.h.material.color.copy(col); n.h.material.opacity = n.a * (.5 + .2 * Math.sin(t * 2 + n.p.x));
+    });
+    arcs.forEach((a, k) => {
+      const tgt = nodes[a.to], src = nodes[a.cv.v0 ? 0 : 0]; const act = clamp((mpT - tgt.c[3] + 3) / 3, 0, 1);
+      a.ln.material.opacity = act * .35;
+      for (let j = 0; j < PER; j++) {
+        const i = k * PER + j, u = ((t * .22 + j / PER) % 1), p = a.cv.getPoint(u);
+        pp.set([p.x, p.y, p.z], i * 3);
+        const conv = mpT >= convT(tgt) ? 1 : 0, c = conv ? VIO : GOLD, f = act * Math.sin(u * Math.PI);
+        pc.set([c.r * f, c.g * f, c.b * f], i * 3);
+      }
+    });
+    pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+  } };
+} });
+bind('mp', v => {
+  mpT = v;
+  const when = v < 10 ? 'printemps 1665' : v < 35 ? 'été–automne 1665' : v < 60 ? 'hiver 1665-1666' : v < 84 ? 'printemps–été 1666' : 'septembre 1666 et après';
+  $('#mpv').textContent = when;
+  const n = CITIES.filter(c => c[0] !== 'Andrinople' && v >= c[3]).length;
+  $('#mpt').textContent = v >= 85 ? 'La nouvelle de la conversion' : n + ' ville' + (n > 1 ? 's' : '') + ' touchée' + (n > 1 ? 's' : '');
+  $('#mpd').textContent = v >= 85 ? "elle se répand à son tour : stupeur, incrédulité, et pour certains, relecture mystique" : v >= 40 ? "l'Europe suit : prières spéciales, jeûnes, repentir collectif ; certains vendent leurs biens en vue du départ pour la Terre sainte" : "à Gaza, Nathan appelle à la repentance pour hâter la rédemption";
+});
+$('#mpplay').onclick = () => {
+  const el = document.getElementById('mp');
+  if (playing) { playing = false; $('#mpplay').textContent = '▶ Lancer'; return; }
+  if (+el.value >= 100) el.value = 0; playing = true; $('#mpplay').textContent = '⏸ Pause';
+  const tick = () => { if (!playing) return; el.value = Math.min(100, +el.value + .5); el.dispatchEvent(new Event('input')); if (+el.value >= 100) { playing = false; $('#mpplay').textContent = '▶ Rejouer'; return; } setTimeout(tick, 60); };
+  tick();
+};
+
+/* ───────── 03 · l'année 1666 ───────── */
+const MN = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const EV = [ /* layer, mois, fraction de l'année, titre, détail */
+  ['s', 2, .10, 'Arrestation', "Arrêté à son arrivée près de Constantinople (janvier ou février) sur ordre du grand vizir, puis transféré à Gallipoli, en détention assez souple."],
+  ['s', 8, .58, 'Gallipoli, la cour du messie', "Les délégations affluent. D'après plusieurs récits, il transforme le jeûne du 9 Av en jour de fête, ce qui scandalise ses adversaires."],
+  ['s', 9, .71, "Conversion à l'islam", "Le 16 septembre, à Andrinople, face au sultan : épreuve, mort ou islam. Il se convertit et devient Aziz Mehmed Efendi."],
+  ['s', 11, .84, "La rumeur de l'apostasie", "Début novembre, la nouvelle atteint l'Égypte. Certains refusent d'y croire ; d'autres, comme l'adversaire Sasportas, y voient une confirmation de leurs doutes."],
+  ['w', 2, .085, 'La peste recule à Londres', "Le 1er février, la cour anglaise rentre à Londres : la Grande Peste de 1665, qui aurait fait une centaine de milliers de morts, s'apaise."],
+  ['w', 6, .42, 'Bataille des Quatre Jours', "Début juin, une des plus longues batailles navales de l'histoire oppose Anglais et Néerlandais, pendant la deuxième guerre anglo-néerlandaise."],
+  ['w', 9, .67, 'Grand incendie de Londres', "Du 2 au 6 septembre (calendrier julien), le feu ravage la cité. Beaucoup y voient un signe apocalyptique."],
+];
+let moN = 9, layer = 'all', ringApi = null;
+addScene({ cam: [0, 0, 18], look: [0, 0, 0], build(g) {
+  const R1 = 5.4, R2 = 3.8, ang = f => Math.PI / 2 - f * TAU;
+  const ring = (r, c) => { const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * TAU; pts.push(new V3(Math.cos(a) * r, Math.sin(a) * r, 0)); } g.add(curveLine(pts, c, .5)); };
+  ring(R1, '#e8b84a'); ring(R2, '#ff6b4a');
+  for (let m = 0; m < 12; m++) {
+    const a = ang(m / 12), t = curveLine([new V3(Math.cos(a) * (R2 - .35), Math.sin(a) * (R2 - .35), 0), new V3(Math.cos(a) * (R1 + .35), Math.sin(a) * (R1 + .35), 0)], '#5a5470', .45); g.add(t);
+    const am = ang((m + .5) / 12), l = makeLabel(MN[m].slice(0, 3) + '.', { px: 38, color: '#cfc6e0', scale: .6 }); l.position.set(Math.cos(am) * (R1 + 1.15), Math.sin(am) * (R1 + 1.15), 0); g.add(l);
+  }
+  const mid = makeLabel('1666', { px: 90, color: '#fbf6ea', scale: 1.1 }); g.add(mid);
+  const evs = EV.map(e => { const r = e[0] === 's' ? R1 : R2, a = ang(e[2]); const c = e[0] === 's' ? '#e8b84a' : '#ff6b4a';
+    const m = dot(c, .3); m.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); const h = glow(c, 2.6, .5); m.add(h); g.add(m); return { e, m }; });
+  const hand = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, R1 + .4, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 })); hand.geometry.translate(0, (R1 + .4) / 2, 0); g.add(hand);
+  const sector = new THREE.Mesh(new THREE.RingGeometry(R2 - .35, R1 + .35, 24, 1, 0, TAU / 12), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .09, side: THREE.DoubleSide, depthWrite: false })); g.add(sector);
+  let hr = 0;
+  return { update(t, dt) {
+    const f = (moN - .5) / 12, a = ang(f); hr = lerp(hr, a, .12);
+    hand.rotation.z = hr - Math.PI / 2; sector.rotation.z = hr - TAU / 24;
+    evs.forEach(o => { const show = layer === 'all' || layer === o.e[0]; const here = o.e[1] === moN; o.m.visible = show; o.m.scale.setScalar(here ? 1.6 + .2 * Math.sin(t * 4) : 1); });
+    mid.set('1666');
+  } };
+} });
+bind('mo', v => {
+  moN = v; $('#mov').textContent = MN[v - 1]; $('#mot').textContent = MN[v - 1][0].toUpperCase() + MN[v - 1].slice(1) + ' 1666';
+  const es = EV.filter(e => e[1] === v && (layer === 'all' || layer === e[0]));
+  $('#mod').innerHTML = es.length ? es.map(e => `<b style="color:${e[0] === 's' ? '#e8b84a' : '#ff8a6a'}">${e[3]}</b> · ${e[4]}`).join('<br><br>') : "Pas d'événement majeur retenu ce mois-ci pour ce calque.";
+});
+chips('lych', v => { layer = v; document.getElementById('mo').dispatchEvent(new Event('input')); });
+
+/* ───────── 04 · réseau de personnes ───────── */
+const PPL = [ /* id, nom, x, y, type, texte */
+  ['sab', 'Sabbataï Tsevi', 0, 0, 'c', "Kabbaliste de Smyrne (1626-1676). Proclamé messie en 1665, converti à l'islam en 1666."],
+  ['nat', 'Nathan de Gaza', -4.6, 2.8, 's', "Jeune kabbaliste (v. 1644-1680). Prophète du mouvement : ses lettres et ses liturgies le diffusent. Après la conversion, il défend une lecture mystique de l'apostasie."],
+  ['sar', 'Sarah', -3.6, -3.4, 's', "Épouse de Sabbataï. Elle le rejoint à Andrinople après la conversion et, selon plusieurs sources, se convertit elle aussi."],
+  ['hal', 'Raphaël Joseph Halabi', 4.2, -3.2, 's', "Riche responsable juif au Caire, au service des autorités ottomanes. Il soutient Sabbataï par son prestige et son argent."],
+  ['yak', 'Abraham Yakhini', 5.2, 1.4, 's', "Prédicateur, disciple de Joseph di Trani. Il confirme la mission de Sabbataï et devient l'un de ses premiers soutiens."],
+  ['pri', 'Samuel Primo', 1.2, 4.6, 's', "Secrétaire de Sabbataï : il met par écrit ses paroles et les fait circuler."],
+  ['car', 'Abraham Miguel Cardozo', -6.7, -0.4, 's', "Ancien converso devenu théologien du mouvement. Il en élabore une doctrine après 1666 et attend le retour de Sabbataï."],
+  ['sas', 'Jacob Sasportas', 6.0, 4.3, 'o', "Rabbin à Hambourg. Il combat le mouvement dès le début et en garde une chronique critique."],
+  ['moh', 'Sultan Mehmed IV', -1.8, -5.6, 'p', "Souverain ottoman. C'est devant lui que Sabbataï est amené à Andrinople en septembre 1666."],
+  ['kop', 'Fazıl Ahmed Köprülü', 2.6, -6.2, 'p', "Grand vizir. Il fait arrêter Sabbataï en 1666 et préside à son interrogatoire."],
+  ['van', 'Vani Efendi', -4.8, -6.4, 'p', "Prédicateur de la cour, présent lors de l'interrogatoire d'Andrinople."],
+];
+const LINKS = [ /* a, b, type, relation */
+  ['nat', 'sab', 's', 'prophète'], ['sar', 'sab', 's', 'épouse'], ['hal', 'sab', 's', 'protecteur'], ['yak', 'sab', 's', 'confirme sa mission'], ['pri', 'sab', 's', 'secrétaire'],
+  ['car', 'sab', 's', 'défenseur après 1666'], ['sas', 'sab', 'o', 'adversaire'], ['sas', 'nat', 'o', 'conteste ses lettres'], ['kop', 'sab', 'p', 'arrestation'], ['moh', 'sab', 'p', 'conversion'], ['van', 'sab', 'p', 'interrogatoire'], ['kop', 'moh', 'p', ''],
+];
+const NCOL = { s: '#e8b84a', o: '#ff6b8a', p: '#8fa3c0', c: '#ffffff' };
+let nwF = 'all', nwSel = null, nwApi = null;
+addScene({ cam: [0, -.3, 21], look: [0, -.3, 0], build(g) {
+  const ns = {}; PPL.forEach(p => { const m = dot(NCOL[p[4]], p[0] === 'sab' ? .5 : .3); m.position.set(p[2], p[3], 0); m.userData.id = p[0]; g.add(m);
+    const h = glow(NCOL[p[4]], p[0] === 'sab' ? 4 : 2.6, .5); m.add(h); const l = makeLabel(p[1], { px: 40, color: '#e9e2f5', scale: .66 }); l.position.set(p[2], p[3] + (p[0] === 'sab' ? 1 : .75), 0); g.add(l);
+    ns[p[0]] = { p, m, h, l, a: 1 }; });
+  const lines = LINKS.map(k => { const A = ns[k[0]].m.position, B = ns[k[1]].m.position, mid = A.clone().lerp(B, .5); mid.z += .6;
+    const cv = new THREE.QuadraticBezierCurve3(A, mid, B); const ln = curveLine(cv.getPoints(24), NCOL[k[2]], .6, k[0] === 'car'); g.add(ln); return { k, ln }; });
+  const pick = Object.values(ns).map(n => n.m);
+  addEventListener('pointerdown', e => { if (SC[cur].api !== api) return; const h = pickAt(e, pick); if (h) { nwSel = h.object.userData.id; nwText(); } });
+  const api = { update(t) {
+    Object.values(ns).forEach(n => { const vis = n.p[4] === 'c' || nwF === 'all' || n.p[4] === nwF; n.a = lerp(n.a, vis ? 1 : .08, .12); n.m.material.opacity = 1; n.m.material.transparent = true; n.m.material.opacity = n.a; n.h.material.opacity = n.a * .5; n.l.material.opacity = n.a; n.m.scale.setScalar((nwSel === n.p[0] ? 1.5 : 1) + Math.sin(t * 2 + n.p[2]) * .04); });
+    lines.forEach(o => { const vis = nwF === 'all' || o.k[2] === nwF; o.ln.material.opacity = lerp(o.ln.material.opacity, vis ? .65 : .05, .12); });
+  } };
+  return api;
+} });
+function nwText() {
+  const p = PPL.find(x => x[0] === nwSel); if (!p) { $('#nwt').textContent = 'Touche une figure'; $('#nwd').textContent = 'les couleurs distinguent soutiens, opposition et pouvoir ottoman'; return; }
+  const rel = LINKS.filter(k => k[0] === p[0] || k[1] === p[0]).map(k => k[3]).filter(Boolean)[0];
+  $('#nwt').textContent = p[1]; $('#nwd').textContent = p[5] + (rel && p[0] !== 'sab' ? ' · Lien : ' + rel + '.' : '');
+}
+chips('nwch', v => { nwF = v; if (nwSel) { const p = PPL.find(x => x[0] === nwSel); if (p[4] !== 'c' && v !== 'all' && p[4] !== v) nwSel = null; } nwText(); });
+
+/* ───────── 05 · après la conversion ───────── */
+const BR = [
+  { c: '#7e9bbd', y: 3.6, t: 'Désillusion', d: "La plupart des communautés réagissent par la stupeur, puis la honte. Les rabbins qui s'étaient méfiés, comme Sasportas, se sentent confirmés. Pour beaucoup de croyants, c'est le retour à la vie communautaire d'avant." },
+  { c: '#b093ff', y: 0, t: 'La foi maintenue', d: "Nathan de Gaza et d'autres soutiennent que la conversion fait partie du plan : le messie doit descendre dans l'abîme pour en relever les étincelles. Cette lecture paradoxale permet au mouvement de survivre en secret." },
+  { c: '#ff8a4c', y: -3.6, t: "Suivre dans l'islam", d: "Sa femme, des proches et quelques centaines de familles passent à l'islam à sa suite. Ils deviennent les Dönmeh : musulmans en apparence, fidèles à Sabbataï selon les sources. Leurs descendants existent jusqu'à l'époque contemporaine en Turquie." },
+];
+let spS = 0, spSel = 0;
+addScene({ cam: [2, 0, 19], look: [2, 0, 0], build(g) {
+  const N = 480, pp = new Float32Array(N * 3), pc = new Float32Array(N * 3), pu = new Float32Array(N);
+  for (let i = 0; i < N; i++) pu[i] = Math.random();
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
+  g.add(new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex, size: .48, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const core = glow('#ffd77a', 5, .9); core.position.set(-6.2, 0, 0); g.add(core);
+  const lab = BR.map(b => { const l = makeLabel(b.t, { px: 44, color: b.c, scale: .75 }); l.position.set(7.2, b.y, 0); g.add(l); return l; });
+  const fork = makeLabel('16 sept. 1666', { px: 36, color: '#cfc6e0', scale: .6 }); fork.position.set(-1.4, 1.4, 0); g.add(fork);
+  const S = new V3(-6.2, 0, 0), F = new V3(-1.4, 0, 0);
+  const tmp = new V3(), c = new THREE.Color();
+  return { update(t, dt) {
+    const sp = smooth(.35, .9, spS / 100);
+    for (let i = 0; i < N; i++) {
+      pu[i] = (pu[i] + dt * .16) % 1; const u = pu[i], b = BR[i % 3], ex = new V3(6.4, b.y * sp, 0);
+      if (u < .36) { tmp.copy(S).lerp(F, u / .36); tmp.y += Math.sin(t * 2 + i) * .18; tmp.z = Math.cos(t + i) * .3; }
+      else { const w = (u - .36) / .64, c1 = new V3(F.x + 3.5, F.y, 0), A = F.clone().lerp(c1, w), B = c1.clone().lerp(ex, w); tmp.copy(A).lerp(B, w); tmp.y += Math.sin(t * 2 + i) * .15; tmp.z = Math.cos(t + i) * .3; }
+      pp.set([tmp.x, tmp.y, tmp.z], i * 3);
+      const base = new THREE.Color('#f5c15a'), tc = new THREE.Color(b.c); c.copy(base).lerp(tc, sp * smooth(.3, .7, u)); const f = (spSel === i % 3 || sp < .3 ? 1 : .35) * Math.sin(Math.min(1, u * 8) * Math.PI / 2) * (1 - Math.max(0, (u - .94) / .06));
+      pc.set([c.r * f, c.g * f, c.b * f], i * 3);
+    }
+    pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+    lab.forEach((l, i) => { l.material.opacity = sp * (spSel === i ? 1 : .55); }); fork.material.opacity = smooth(.1, .5, spS / 100);
+    core.scale.setScalar(4.6 + Math.sin(t * 2.5) * .3);
+  } };
+} });
+function spText() { const b = BR[spSel]; $('#spt').textContent = spS < 40 ? 'Un seul mouvement' : b.t; $('#spd').textContent = spS < 40 ? "jusqu'en septembre 1666, un élan unique traverse les communautés" : b.d; }
+bind('sp', v => { spS = v; $('#spv').textContent = v < 40 ? 'avant la conversion' : v < 75 ? 'la nouvelle arrive' : 'après la conversion'; spText(); });
+chips('spch', v => { spSel = +v; spText(); });
+
+/* ───────── 06 · héritage ───────── */
+const HR = [ /* id, nom, x, y, kind(d|h|c), texte */
+  ['sab', 'Sabbataï Tsevi', -7, 0, 'c', "Mort en exil à Ulcinj en 1676. Sa figure reste vivante dans les cercles sabbatéens."],
+  ['mil', 'Millénaristes chrétiens', -5.2, 4.6, 'd', "Des chrétiens attentifs à l'attente de 1666 (Angleterre, Pays-Bas) ont publié et relayé les lettres du mouvement, en italien, allemand, néerlandais et anglais. Qu'ils aient aussi influencé Sabbataï est une hypothèse discutée."],
+  ['don', 'Les Dönmeh', -2.4, 2.4, 'd', "Les disciples passés à l'islam. Après lui, plusieurs branches se forment (İzmirli, Yakubi, Karakaş, Kapancı). Une partie subsiste en Turquie jusqu'à nos jours."],
+  ['car', 'Cardozo et les théologiens', -2.4, -.4, 'd', "Abraham Miguel Cardozo (1626-1706) construit une doctrine sabbatéenne après 1666 ; il attend le retour de Sabbataï pour accomplir la rédemption."],
+  ['emd', 'Querelle Emden-Eybeschütz', -2.4, -3.2, 'd', "Au XVIIIe siècle, le rabbin Jacob Emden accuse Jonathan Eybeschütz d'être un sabbatéen caché (à cause d'amulettes). La polémique divise les communautés d'Europe centrale."],
+  ['rus', 'Berukhiah Russo', 1.4, 3.7, 'd', "Vers 1700, ce chef dönmeh (1695-1740) radicalise le mouvement et est vu par ses fidèles comme porteur de l'âme de Sabbataï."],
+  ['fra', 'Jacob Frank', 4.8, 3.2, 'd', "Jacob Frank (1726-1791) naît en Europe de l'Est dans ce milieu sabbatéen, formé par des missionnaires dönmeh, et se présente comme le successeur de Russo. Un chapitre à part, pour plus tard dans la Pensine."],
+  ['has', 'Hassidisme', 2.8, -.2, 'h', "Certains chercheurs voient dans le sabbatéisme un terreau du hassidisme naissant (XVIIIe siècle) ; d'autres contestent ce lien. Un débat toujours ouvert."],
+  ['mod', 'Modernité juive', 5.6, -3.2, 'h', "Haskalah, judaïsme réformé, sécularisation : Gershom Scholem y voyait un héritage de la rupture sabbatéenne. D'autres historiens, dont Jacob Katz, discutent cette idée. Elle reste débattue."],
+];
+const HL = [ ['sab', 'mil', 'd'], ['sab', 'don', 'd'], ['sab', 'car', 'd'], ['sab', 'emd', 'd'], ['don', 'rus', 'd'], ['rus', 'fra', 'd'], ['car', 'emd', 'd'], ['sab', 'has', 'h'], ['car', 'has', 'h'], ['emd', 'mod', 'h'], ['has', 'mod', 'h'], ['fra', 'mod', 'h'] ];
+let hrF = 'all', hrSel = null;
+addScene({ cam: [-.5, 0, 22], look: [-.5, 0, 0], build(g) {
+  const HC = { c: '#ffffff', d: '#e8b84a', h: '#9d8cff' };
+  const ns = {}; HR.forEach(p => { const m = dot(HC[p[4]], p[0] === 'sab' ? .5 : .32); m.position.set(p[2], p[3], 0); m.userData.id = p[0]; g.add(m);
+    const h = glow(HC[p[4]], 2.8, .5); m.add(h); const l = makeLabel(p[1], { px: 40, color: '#e9e2f5', scale: .66 }); l.position.set(p[2], p[3] + .8, 0); g.add(l); ns[p[0]] = { p, m, h, l, a: 1 }; });
+  const lines = HL.map(k => { const A = ns[k[0]].m.position, B = ns[k[1]].m.position, mid = A.clone().lerp(B, .5); mid.z += .5; const cv = new THREE.QuadraticBezierCurve3(A, mid, B);
+    const ln = curveLine(cv.getPoints(24), HC[k[2]], .7, k[2] === 'h'); g.add(ln); return { k, ln }; });
+  const pick = Object.values(ns).map(n => n.m);
+  addEventListener('pointerdown', e => { if (SC[cur].api !== api) return; const h = pickAt(e, pick); if (h) { hrSel = h.object.userData.id; hrText(); } });
+  const api = { update(t) {
+    Object.values(ns).forEach(n => { const vis = n.p[4] === 'c' || hrF === 'all' || n.p[4] === hrF; n.a = lerp(n.a, vis ? 1 : .1, .12); n.m.material.transparent = true; n.m.material.opacity = n.a; n.h.material.opacity = n.a * .5; n.l.material.opacity = n.a; n.m.scale.setScalar((hrSel === n.p[0] ? 1.5 : 1) + Math.sin(t * 2 + n.p[2]) * .04); });
+    lines.forEach(o => { const vis = hrF === 'all' || o.k[2] === hrF; o.ln.material.opacity = lerp(o.ln.material.opacity, vis ? .7 : .05, .12); });
+  } };
+  return api;
+} });
+function hrText() { const p = HR.find(x => x[0] === hrSel); if (!p) { $('#hrt').textContent = 'Touche un nœud'; $('#hrd').textContent = 'doré : héritage établi · violet pointillé : thèse débattue'; return; } $('#hrt').textContent = p[1]; $('#hrd').textContent = p[5]; }
+chips('hrch', v => { hrF = v; hrText(); });
+
+nwText(); hrText();
+start();
+</script>
+</body>
+</html>
