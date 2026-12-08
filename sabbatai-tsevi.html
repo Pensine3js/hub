@@ -67,6 +67,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .out.world .wl:last-child{margin-bottom:0}
 .out.world b{font-weight:600}
 .out.world .yy{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);margin-right:6px}
+.fig{display:none;margin:12px 0 4px;text-align:center}
+.fig img{max-width:100%;max-height:220px;border-radius:6px;border:1px solid rgba(255,255,255,.12)}
+.nogl .fig{display:block}
+@media (max-width:820px){.fig{display:block}.fig img{max-height:150px}}
+.cred{display:block;margin-top:8px;font-size:11px;color:var(--dim);line-height:1.45}
+.cred a{color:var(--text)}
+.thumb{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.thumb img{width:92px;flex:none;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:#111}
+.thumb figcaption{font-size:11px;color:var(--dim);line-height:1.45}
+.thumb a{color:var(--text)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--dim)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
 .btn.sm{padding:6px 12px;font-size:12px;margin-top:4px}
@@ -79,16 +89,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <nav id="dots"></nav>
 
 <!-- 1 -->
-<section class="scene l" data-t="L'attente"><div class="card">
-  <div class="eyebrow">01 · Pourquoi 1666 ?</div>
-  <h2>Une planète, trois attentes</h2>
-  <p>« Sabbataï » est aussi, en hébreu, le nom de la planète Saturne. Autour de lui, trois fils se nouent avant 1666. Allume-les un par un.</p>
-  <div class="chips" id="attch">
-    <button class="chip" data-i="0"><i style="background:#e8b84a"></i>1648 · le Zohar</button>
-    <button class="chip" data-i="1"><i style="background:#ff6b8a"></i>Les massacres</button>
-    <button class="chip" data-i="2"><i style="background:#8b6bff"></i>La date repoussée</button>
-  </div>
-  <div class="out"><span class="big" id="attt"></span><span class="mono" id="attd"></span></div>
+<section class="scene l" data-t="Les images d'époque"><div class="card">
+  <div class="eyebrow">01 · Les images d'époque</div>
+  <h2>Ce que l'Europe a vu de lui</h2>
+  <p>En 1665 et 1666, des graveurs d'Amsterdam et d'Allemagne diffusent son visage, celui de son prophète, puis celui du prisonnier. Touche une gravure pour la lire.</p>
+  <div class="chips" id="imch"></div>
+  <div class="fig"><img id="imimg" alt=""></div>
+  <div class="out"><span class="big" id="imt"></span><span class="mono" id="imd"></span></div>
+  <span class="cred" id="imc"></span>
 </div></section>
 
 <!-- 2 -->
@@ -98,7 +106,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <p>De Smyrne à Ulcinj, Sabbataï traverse l'Empire ottoman. Fais avancer les années : en or, sa vie ; en dessous, ce qui se passe au même moment dans le monde.</p>
   <div class="ctl"><label>Année <b id="yrv"></b></label><input type="range" id="yr" min="1626" max="1676" step="1" value="1626"></div>
   <button class="btn sm" id="yrprev">◀ Événement précédent</button><button class="btn sm" id="yrnext">Événement suivant ▶</button>
-  <div class="out"><span class="big" id="yrt"></span><span class="mono" id="yrd"></span></div>
+  <div class="out"><span class="big" id="yrt"></span><span class="mono" id="yrd"></span><figure class="thumb" id="yrf" hidden><img id="yri" alt=""><figcaption id="yrc"></figcaption></figure></div>
   <div class="out world" id="yrw"></div>
   <div class="legend"><span><i style="background:#e8b84a"></i>Sa vie</span><span><i style="background:#b093ff"></i>Monde juif</span><span><i style="background:#ff6b4a"></i>Le reste du monde</span></div>
   <small>Récits transmis en partie par ses disciples et ses adversaires ; certaines dates varient selon les sources. Les événements du monde sont des repères de contexte, pas des causes.</small>
@@ -156,7 +164,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
   <div class="out"><span class="big" id="hrt"></span><span class="mono" id="hrd"></span></div>
   <small>Trait plein : lien documenté · pointillé : thèse discutée. Jacob Frank aura sa propre page.</small>
-  <div class="src">Repères : G. Scholem, <i>Sabbatai Sevi</i> (Princeton, 1976) · Britannica · Encyclopaedia Judaica · History Today · COJS · Jewish Women's Archive · P. Maciejko · Journal de Samuel Pepys · Mémoires de Glückel de Hameln.</div>
+  <div class="src">Images : Wikimedia Commons (domaine public, sauf mention). Repères : G. Scholem, <i>Sabbatai Sevi</i> (Princeton, 1976) · Britannica · Encyclopaedia Judaica · History Today · COJS · Jewish Women's Archive · P. Maciejko · Journal de Samuel Pepys · Mémoires de Glückel de Hameln.</div>
 </div></section>
 
 <script type="module">
@@ -293,6 +301,7 @@ function start() {
     camera.setViewOffset(W, H, ox, oy, W, H);
     tp.copy(s.cam); tp.x += mouse.x * .7; tp.y += -mouse.y * .45;
     camera.position.lerp(tp, 1 - Math.exp(-dt * 2.4)); look.lerp(s.look, 1 - Math.exp(-dt * 3)); camera.lookAt(look);
+    if (bloom) bloom.strength = .55;
     SC.forEach(o => {
       /* la scène sortante disparaît vite (pas de superposition), l'entrante apparaît en douceur */
       const on = o.i === cur;
@@ -342,56 +351,68 @@ function buildGraph(g, N, L, colOf, radOf, dashOf) {
   } };
 }
 
-/* ═══════════ 01 · L'attente : Saturne et trois anneaux ═══════════ */
-const ATT = [
-  { c: '#e8b84a', n: '1648 · le Zohar', r: 5.8, tilt: [.5, 0, .2], t: "Une lecture du Zohar annonce la rédemption pour 1648", d: "La date circule dans les milieux mystiques. L'attente dépasse les seuls savants : beaucoup se préparent." },
-  { c: '#ff6b8a', n: '1648-49 · Chmielnicki', r: 7.0, tilt: [-.4, 0, -.35], t: "Les massacres de Chmielnicki", d: "Des communautés de Pologne-Ukraine sont ravagées. La tradition veut que le messie vienne après une grande catastrophe : le deuil nourrit l'espérance." },
-  { c: '#8b6bff', n: '1666 · la date repoussée', r: 8.2, tilt: [.15, 0, .55], t: "1648 passe, la date est révisée à 1666", d: "Aucune rédemption en 1648 : on recalcule. Côté chrétien, 666 évoque la « Bête » de l'Apocalypse. Deux inquiétudes, une même année." },
+/* ═══════════ 01 · Les images d'époque : une galerie de gravures ═══════════ */
+const WM = 'https://upload.wikimedia.org/wikipedia/commons/', CM = 'https://commons.wikimedia.org/wiki/File:';
+const IMG = [
+  { k: 'Le portrait', src: WM + 'thumb/f/fe/%C5%A0abb%C9%99%E1%B9%AFay_%E1%B9%A2%C9%99%E1%B8%87%C4%AB_1669_V01-1.2.jpg/500px-%C5%A0abb%C9%99%E1%B9%AFay_%E1%B9%A2%C9%99%E1%B8%87%C4%AB_1669_V01-1.2.jpg', page: CM + '%C5%A0abb%C9%99%E1%B9%AFay_%E1%B9%A2%C9%99%E1%B8%87%C4%AB_1669_V01-1.2.jpg', ar: 500 / 773,
+    t: "« Vrai portrait de Sabbataï Sevi »", d: "Gravure publiée à Amsterdam en 1669 par le pasteur Thomas Coenen, qui vivait à Smyrne. Selon lui, elle vient d'un croquis fait sur le vif en 1665 par un chrétien qui l'avait vu. Gershom Scholem la tenait pour son seul portrait fiable. La légende, en néerlandais et en français, le dit « restaurateur du royaume des Juifs ».", c: "Thomas Coenen, Ydele verwachtinge der Joden, Amsterdam, 1669 · domaine public" },
+  { k: 'Nathan', src: WM + 'thumb/c/c2/Natan_ha-%CA%BFAzat%C3%AD_1669_V01-1.2.jpg/500px-Natan_ha-%CA%BFAzat%C3%AD_1669_V01-1.2.jpg', page: CM + 'Natan_ha-%CA%BFAzat%C3%AD_1669_V01-1.2.jpg', ar: 500 / 773,
+    t: 'Nathan de Gaza, le prophète', d: "Dans le même livre, en pendant : « le prophète Nathan Lévi de Gaza ». C'est lui qui proclame Sabbataï messie au printemps 1665 et dont les lettres font le tour du monde juif.", c: "Thomas Coenen, Amsterdam, 1669 · domaine public" },
+  { k: 'Nathan, 1665', src: WM + 'thumb/7/79/Arolsen_Klebeband_02_525_1.jpg/500px-Arolsen_Klebeband_02_525_1.jpg', page: CM + 'Arolsen_Klebeband_02_525_1.jpg', ar: 500 / 722,
+    t: '« Le nouveau prophète juif »', d: "Feuille volante allemande de 1665. La légende dit montrer le prophète Nathan « tel que des marins l'ont vu à Gaza ». Ces images vendues dans la rue montrent que la nouvelle passionne aussi les chrétiens.", c: "Gravure anonyme, 1665, bibliothèque princière d'Arolsen · domaine public" },
+  { k: 'Sur le trône', src: WM + '9/94/Shabbatai2.jpg', page: CM + 'Shabbatai2.jpg', ar: 239 / 426,
+    t: 'Le messie sur son trône', d: "Frontispice d'un Tikkoun, livre de prières du mouvement imprimé à Amsterdam en 1666. Sabbataï trône sous une couronne portée par des anges, entouré de lions et de fidèles. En bas, une assemblée étudie. Le livre circule au moment où l'enthousiasme est au plus haut.", c: "Tikkoun, Amsterdam, 1666, reproduit dans la Jewish Encyclopedia (1901-1906) · domaine public" },
+  { k: 'Le prisonnier', src: WM + 'thumb/6/6e/Sabatai_Zvi_%28Zavi%29_in_chains_in_Abydo_castle.png/500px-Sabatai_Zvi_%28Zavi%29_in_chains_in_Abydo_castle.png', page: CM + 'Sabatai_Zvi_(Zavi)_in_chains_in_Abydo_castle.png', ar: 500 / 655,
+    t: 'Enchaîné à Abydos', d: "Gravure allemande : Sabbataï prisonnier dans la forteresse des Dardanelles reçoit ses fidèles venus de loin. En réalité, sa détention de 1666 était plutôt souple : il y tenait presque une cour.", c: "Gravure allemande, fin du XVIIe siècle, archives du Leo Baeck Institute · domaine public" },
+  { k: 'La pénitence', src: WM + 'c/c3/Shabbatai4.jpg', page: CM + 'Shabbatai4.jpg', ar: 520 / 513,
+    t: 'Après la chute, la pénitence', d: "Des Juifs de Salonique font pénitence pour avoir suivi le « faux messie » : on se roule dans la neige, on se flagelle. L'image résume la honte et la stupeur qui suivent la conversion de septembre 1666.", c: "Gravure ancienne reproduite dans la Jewish Encyclopedia (1901-1906) · domaine public" },
 ];
-const attOn = [0, 0, 0]; let attLast = -1;
-addScene({ cam: [0, 2.2, 22], look: [0, 0, 0], build(g) {
-  const tex = canvasTex((c, s) => { const gr = c.createLinearGradient(0, 0, 0, s); const stops = ['#6b4a1e', '#c9993f', '#e8cf93', '#9a6b2a', '#d9b46a', '#7a5a8c', '#c9993f', '#5a3f1a']; stops.forEach((col, i) => gr.addColorStop(i / (stops.length - 1), col)); c.fillStyle = gr; c.fillRect(0, 0, s, s); for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .06})`; c.fillRect(0, Math.random() * s, s, 2 + Math.random() * 4); } }, 256);
-  const planet = new THREE.Mesh(new THREE.SphereGeometry(2.2, 40, 28), new THREE.MeshStandardMaterial({ map: tex, roughness: .8, emissive: '#2a1c08', emissiveIntensity: .8 }));
-  g.add(planet, glow('#e8b84a', 9, .35));
-  g.add(new THREE.AmbientLight('#ffffff', .6)); const dl = new THREE.DirectionalLight('#fff0d0', 1.2); dl.position.set(5, 6, 8); g.add(dl);
-  const SN = 1400, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3), tc = new THREE.Color();
-  for (let i = 0; i < SN; i++) { const a = Math.random() * TAU, r = 3.1 + Math.random() * 1.5; sp.set([Math.cos(a) * r, (Math.random() - .5) * .08, Math.sin(a) * r], i * 3); tc.set(Math.random() < .5 ? '#e8cf93' : '#b88a4a').multiplyScalar(.7 + Math.random() * .5); sc.set([tc.r, tc.g, tc.b], i * 3); }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
-  const sat = new THREE.Points(sg, new THREE.PointsMaterial({ size: .07, vertexColors: true, transparent: true, opacity: .9, depthWrite: false })); sat.rotation.x = .38; g.add(sat);
-  const NP = 90;
-  const rings = ATT.map((a, i) => {
-    const grp = new THREE.Group(); grp.rotation.set(...a.tilt);
-    const pts = []; for (let k = 0; k <= 120; k++) { const u = k / 120 * TAU; pts.push(new V3(Math.cos(u) * a.r, 0, Math.sin(u) * a.r)); }
-    const ln = curveLine(pts, a.c, .22); grp.add(ln);
-    const pp = new Float32Array(NP * 3), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
-    const pts2 = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex, size: .5, color: a.c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); grp.add(pts2);
-    const lb = makeLabel(a.n, { px: 40, color: a.c, scale: .7 }); { const la = [.9, 2.35, 3.7][i]; lb.position.set(Math.cos(la) * a.r, .2, Math.sin(la) * a.r); } lb.material.opacity = 0; grp.add(lb); g.add(grp);
-    return { a, ln, pts2, pp, pg, lb, k: 0, ph: Math.random() * TAU };
+let imSel = 0;
+addScene({ cam: [0, .3, 17], look: [0, 0, 0], build(g) {
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+  const N = IMG.length, H = 4.6;
+  const cards = IMG.map((im, i) => {
+    const grp = new THREE.Group(); g.add(grp);
+    const w = H * im.ar;
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + .22, H + .22), new THREE.MeshBasicMaterial({ color: '#e8b84a', transparent: true, opacity: .35 })); frame.position.z = -.02; grp.add(frame);
+    const mat = new THREE.MeshBasicMaterial({ color: '#2a2535' });
+    loader.load(im.src, tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; mat.map = tx; mat.color.set('#ffffff'); mat.needsUpdate = true; });
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, H), mat); pic.userData.i = i; grp.add(pic);
+    const h = glow('#ffd77a', w * 2.4, 0); h.position.z = -.3; grp.add(h);
+    return { grp, pic, frame, h, mat, a: (i - (N - 1) / 2) * .42, k: 0, x: 0, z: 0 };
   });
-  const year = makeLabel('1666', { px: 110, color: '#fff3d0', scale: 1.5 }); year.position.set(0, 3.9, 0); year.material.opacity = 0; g.add(year);
-  const flare = glow('#fff1c8', 7, 0); g.add(flare);
-  return { update(t, dt) {
-    planet.rotation.y = t * .08; sat.rotation.y = t * .03;
-    let all = 1;
-    rings.forEach((r, i) => {
-      r.k = lerp(r.k, attOn[i], 1 - Math.exp(-dt * 3)); all = Math.min(all, r.k);
-      r.ln.material.opacity = .22 + .6 * r.k; r.pts2.material.opacity = r.k; r.lb.material.opacity = .6 + .4 * r.k;
-      const sp2 = .25 + i * .06;
-      for (let j = 0; j < NP; j++) { const u = t * sp2 + j / NP * TAU + r.ph; r.pp[j * 3] = Math.cos(u) * r.a.r; r.pp[j * 3 + 1] = 0; r.pp[j * 3 + 2] = Math.sin(u) * r.a.r; }
-      r.pg.attributes.position.needsUpdate = true;
+  const DN = 500, dp = new Float32Array(DN * 3); for (let i = 0; i < DN; i++) dp.set([rnd(-14, 14), rnd(-8, 8), rnd(-10, 2)], i * 3);
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: glowTex, size: .14, color: '#e8cf93', transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(dust);
+  const picks = cards.map(c => c.pic);
+  addEventListener('pointerdown', e => { if (SC[cur].api !== api) return; const h = pickAt(e, picks); if (h) imPick(h.object.userData.i); });
+  const api = { update(t, dt, k) {
+    if (bloom) bloom.strength = .55 * (1 - .9 * k);
+    cards.forEach((c, i) => {
+      const on = i === imSel; c.k = lerp(c.k, on ? 1 : 0, 1 - Math.exp(-dt * 4));
+      const off = i - imSel, ang = off * .5;
+      const tx = Math.sin(ang) * 8.5, tz = (Math.cos(ang) - 1) * 6 + c.k * 2.2;
+      c.grp.position.set(lerp(c.grp.position.x, tx, 1 - Math.exp(-dt * 4)), Math.sin(t * .6 + i) * .08, lerp(c.grp.position.z, tz, 1 - Math.exp(-dt * 4)));
+      c.grp.rotation.y = lerp(c.grp.rotation.y, -ang * .9, 1 - Math.exp(-dt * 4));
+      c.grp.scale.setScalar(1 + .22 * c.k);
+      const lit = .28 + .5 * c.k; if (c.mat.map) c.mat.color.setScalar(lit);
+      c.frame.material.opacity = .08 + .25 * c.k; c.h.material.opacity = .07 * c.k * (.85 + .15 * Math.sin(t * 2));
     });
-    year.material.opacity = smooth(.6, 1, all); year.scale.setScalar(1 + .04 * Math.sin(t * 2)); flare.material.opacity = smooth(.5, 1, all) * (.35 + .15 * Math.sin(t * 3)); flare.scale.setScalar(7 + 1.5 * Math.sin(t * 1.5));
-    planet.material.emissiveIntensity = .8 + smooth(.5, 1, all) * .9;
+    dust.rotation.y = t * .01; g.rotation.y = mouse.x * .05;
   } };
+  return api;
 } });
-function attText() {
-  const all = attOn.every(Boolean);
-  if (all) { $('#attt').textContent = '1666 : tout converge'; $('#attd').textContent = "Une attente savante, un deuil immense et une date repoussée désignent la même année. C'est dans ce climat que Nathan de Gaza proclame Sabbataï messie."; return; }
-  if (attLast < 0) { $('#attt').textContent = 'Trois fils à allumer'; $('#attd').textContent = 'Chaque anneau est une attente. Allume-les pour voir où ils se croisent.'; return; }
-  $('#attt').textContent = ATT[attLast].t; $('#attd').textContent = ATT[attLast].d;
+function imText() {
+  const im = IMG[imSel];
+  $('#imt').textContent = im.t; $('#imd').textContent = im.d;
+  $('#imc').innerHTML = `${im.c} · <a href="${im.page}" target="_blank" rel="noopener">voir sur Wikimedia Commons</a>`;
+  const img = $('#imimg'); img.src = im.src; img.alt = im.t;
+  $$('#imch .chip').forEach((b, j) => b.classList.toggle('on', j === imSel));
 }
-$$('#attch .chip').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; attOn[i] = attOn[i] ? 0 : 1; b.classList.toggle('on', !!attOn[i]); attLast = attOn[i] ? i : attOn.lastIndexOf(1); attText(); }));
-attText();
+function imPick(i) { imSel = i; imText(); }
+$('#imch').innerHTML = IMG.map((im, i) => `<button class="chip" data-i="${i}">${im.k}</button>`).join('');
+$$('#imch .chip').forEach(b => b.addEventListener('click', () => imPick(+b.dataset.i)));
+imText();
 
 /* ═══════════ 02 · Sa vie et le monde : une route sur la carte, une frise en dessous ═══════════ */
 const PM = (lo, la) => new V3((lo - 28.5) * .72, (la - 37) * .78, 0);
@@ -436,6 +457,7 @@ const WORLD = [ /* année, type (w : monde, j : monde juif), titre, texte */
   [1666, 'j', 'On parie à Londres', "Le 19 février, Samuel Pepys note dans son journal qu'un Juif de Londres offre de payer 100 livres contre 10 si l'homme de Smyrne est reconnu roi par les princes d'Orient d'ici deux ans."],
   [1666, 'j', 'Le Maroc et ses Juifs', "Vers juin, Moulay al-Rachid prend Fès : la dynastie alaouite, qui règne toujours, commence. Les nombreuses communautés juives du Maroc comptent parmi les plus ferventes pour Sabbataï. Aucun lien n'est établi entre les deux événements."],
   [1666, 'w', 'Le Grand Incendie de Londres', "Du 2 au 6 septembre, le feu détruit la cité, quelques jours avant la conversion d'Andrinople. Beaucoup y voient un signe de fin des temps."],
+  [1666, 'w', 'Le chiffre de la Bête', "Chez les chrétiens aussi, 1666 inquiète : 666 est le nombre de la Bête dans l'Apocalypse. Des prédicateurs anglais et allemands guettent la fin des temps."],
   [1666, 'w', "L'année miraculeuse de Newton", "Réfugié à la campagne à cause de la peste, Isaac Newton avance sur la lumière, le calcul et la gravitation. En décembre, Colbert fonde l'Académie des sciences à Paris."],
   [1669, 'w', 'Les Ottomans prennent la Crète', "Après 21 ans de siège, Candie tombe aux mains de Fazıl Ahmed Köprülü, le vizir qui avait fait arrêter Sabbataï."],
   [1670, 'j', 'Les Juifs chassés de Vienne', "L'empereur Léopold Ier expulse les Juifs de Vienne et de Basse-Autriche."],
@@ -444,6 +466,13 @@ const WORLD = [ /* année, type (w : monde, j : monde juif), titre, texte */
   [1675, 'j', "La grande synagogue d'Amsterdam", "Les Juifs portugais d'Amsterdam inaugurent l'Esnoga, l'une des plus grandes synagogues d'Europe, toujours debout."],
   [1676, 'w', 'La vitesse de la lumière', "À Paris, Ole Rømer montre que la lumière ne se propage pas instantanément, en observant les lunes de Jupiter."],
 ];
+const LIFEIMG = {
+  1626: { i: 0, c: "Son seul portrait tenu pour fidèle (Coenen, 1669)." },
+  1665: { i: 3, c: "Le messie sur son trône, Tikkoun d'Amsterdam, 1666." },
+  1666: { i: 4, c: "Prisonnier à Abydos, gravure allemande." },
+  1676: { src: WM + 'thumb/e/e0/2023_Ulcinj_Shabbatai_Tzvi.jpg/500px-2023_Ulcinj_Shabbatai_Tzvi.jpg', page: CM + '2023_Ulcinj_Shabbatai_Tzvi.jpg', c: "Sa statue aujourd'hui à Ulcinj (photo Qasinka, 2023, CC0)." },
+};
+const WORLDIMG = { 'Le Grand Incendie de Londres': { src: WM + 'thumb/6/6c/Verschuier-fire.jpg/500px-Verschuier-fire.jpg', page: CM + 'Verschuier-fire.jpg', c: 'Lieve Verschuier, 1666' } };
 const WCOL = { s: '#e8b84a', j: '#b093ff', w: '#ff6b4a' };
 const TL0 = 1626, TL1 = 1676, TLX = y => -7.6 + (y - TL0) / (TL1 - TL0) * 15.8, TLY = -6.7;
 let yr = 1626;
@@ -498,9 +527,11 @@ const YEARS = [...new Set([...LIFE.map(e => e[0]), ...WORLD.map(e => e[0])])].so
 bind('yr', v => {
   yr = v; $('#yrv').textContent = v; let w = LIFE[0]; LIFE.forEach(x => { if (x[0] <= v) w = x; });
   $('#yrt').textContent = w[1]; $('#yrd').textContent = (w[0] !== v ? w[0] + ' · ' : '') + w[2];
+  const li = LIFEIMG[w[0]], lf = $('#yrf');
+  if (li) { const src = li.src || IMG[li.i].src, page = li.page || IMG[li.i].page; $('#yri').src = src; $('#yri').alt = li.c; $('#yrc').innerHTML = `${li.c} <a href="${page}" target="_blank" rel="noopener">Source</a>`; lf.hidden = false; } else lf.hidden = true;
   let we = WORLD.filter(e => e[0] === v), head = 'Au même moment';
   if (!we.length) { const last = WORLD.filter(e => e[0] <= v).pop(); we = last ? WORLD.filter(e => e[0] === last[0]) : []; head = 'Peu avant'; }
-  $('#yrw').innerHTML = `<span class="yy">${head.toUpperCase()}</span>` + (we.length ? we.map(e => `<span class="wl"><span class="yy">${e[0]}</span><b style="color:${WCOL[e[1]]}">${e[2]}</b> · ${e[3]}</span>`).join('') : '<span class="wl">—</span>');
+  $('#yrw').innerHTML = `<span class="yy">${head.toUpperCase()}</span>` + (we.length ? we.map(e => { const wi = WORLDIMG[e[2]]; return `<span class="wl"><span class="yy">${e[0]}</span><b style="color:${WCOL[e[1]]}">${e[2]}</b> · ${e[3]}${wi ? `<figure class="thumb"><img src="${wi.src}" alt="${e[2]}"><figcaption>${wi.c} · <a href="${wi.page}" target="_blank" rel="noopener">Source</a></figcaption></figure>` : ''}</span>`; }).join('') : '<span class="wl">—</span>');
 });
 const yrJump = d => { const el = document.getElementById('yr'), v = +el.value; const nx = d > 0 ? YEARS.find(y => y > v) : [...YEARS].reverse().find(y => y < v); if (nx !== undefined) { el.value = nx; el.dispatchEvent(new Event('input')); } };
 $('#yrprev').onclick = () => yrJump(-1); $('#yrnext').onclick = () => yrJump(1);
