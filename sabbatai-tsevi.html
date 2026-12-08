@@ -62,6 +62,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
 .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .out .big{min-height:1.2em}
+.out.world{margin-top:8px;border-left:3px solid #ff6b4a;font-size:12.5px;line-height:1.5;max-height:min(230px,30vh);overflow-y:auto;scrollbar-width:thin}
+.out.world .wl{display:block;margin-bottom:8px}
+.out.world .wl:last-child{margin-bottom:0}
+.out.world b{font-weight:600}
+.out.world .yy{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--dim)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.btn.sm{padding:6px 12px;font-size:12px;margin-top:4px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -84,13 +92,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 </div></section>
 
 <!-- 2 -->
-<section class="scene r" data-t="Le voyageur"><div class="card">
-  <div class="eyebrow">02 · Le voyageur</div>
+<section class="scene r" data-t="Sa vie et le monde"><div class="card">
+  <div class="eyebrow">02 · Sa vie, et le monde autour</div>
   <h2>Cinquante ans de routes</h2>
-  <p>De Smyrne à Ulcinj, Sabbataï traverse l'Empire ottoman. Fais avancer les années et regarde où il se trouve.</p>
+  <p>De Smyrne à Ulcinj, Sabbataï traverse l'Empire ottoman. Fais avancer les années : en or, sa vie ; en dessous, ce qui se passe au même moment dans le monde.</p>
   <div class="ctl"><label>Année <b id="yrv"></b></label><input type="range" id="yr" min="1626" max="1676" step="1" value="1626"></div>
+  <button class="btn sm" id="yrprev">◀ Événement précédent</button><button class="btn sm" id="yrnext">Événement suivant ▶</button>
   <div class="out"><span class="big" id="yrt"></span><span class="mono" id="yrd"></span></div>
-  <small>Récits transmis en partie par ses disciples et ses adversaires ; certaines dates varient selon les sources.</small>
+  <div class="out world" id="yrw"></div>
+  <div class="legend"><span><i style="background:#e8b84a"></i>Sa vie</span><span><i style="background:#b093ff"></i>Monde juif</span><span><i style="background:#ff6b4a"></i>Le reste du monde</span></div>
+  <small>Récits transmis en partie par ses disciples et ses adversaires ; certaines dates varient selon les sources. Les événements du monde sont des repères de contexte, pas des causes.</small>
 </div></section>
 
 <!-- 3 -->
@@ -145,7 +156,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div>
   <div class="out"><span class="big" id="hrt"></span><span class="mono" id="hrd"></span></div>
   <small>Trait plein : lien documenté · pointillé : thèse discutée. Jacob Frank aura sa propre page.</small>
-  <div class="src">Repères : G. Scholem, <i>Sabbatai Sevi</i> (Princeton, 1976) · Britannica · Encyclopaedia Judaica · History Today · COJS · Jewish Women's Archive · P. Maciejko.</div>
+  <div class="src">Repères : G. Scholem, <i>Sabbatai Sevi</i> (Princeton, 1976) · Britannica · Encyclopaedia Judaica · History Today · COJS · Jewish Women's Archive · P. Maciejko · Journal de Samuel Pepys · Mémoires de Glückel de Hameln.</div>
 </div></section>
 
 <script type="module">
@@ -382,24 +393,62 @@ function attText() {
 $$('#attch .chip').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; attOn[i] = attOn[i] ? 0 : 1; b.classList.toggle('on', !!attOn[i]); attLast = attOn[i] ? i : attOn.lastIndexOf(1); attText(); }));
 attText();
 
-/* ═══════════ 02 · Le voyageur : une route sur la carte ═══════════ */
+/* ═══════════ 02 · Sa vie et le monde : une route sur la carte, une frise en dessous ═══════════ */
 const PM = (lo, la) => new V3((lo - 28.5) * .72, (la - 37) * .78, 0);
-const WP = [ /* nom, lon, lat, année, titre, texte */
-  ['Smyrne', 27.1, 38.4, 1626, 'Naissance à Smyrne', "Famille aisée de négociants. Éducation talmudique, puis un goût marqué pour la kabbale et l'ascèse."],
-  ['Salonique', 22.9, 40.6, 1651, "Chassé de Smyrne", "Ses pratiques, comme prononcer le Nom divin, choquent les rabbins. Chassé de Smyrne (vers 1651-54), il erre de ville en ville, dont Salonique."],
-  ['Constantinople', 29.0, 41.0, 1658, 'La capitale ottomane', "Il passe par Constantinople, entouré de quelques disciples."],
-  ['Jérusalem', 35.2, 31.8, 1662, 'Jérusalem', "Il s'établit un temps en Terre sainte, puis part en mission pour l'Égypte."],
-  ['Le Caire', 31.2, 30.0, 1663, 'Le Caire', "Il y trouve un protecteur, le riche Raphaël Joseph Halabi, et épouse Sarah (vers 1664)."],
-  ['Gaza', 34.5, 31.5, 1665.4, 'Gaza : la révélation', "Le jeune kabbaliste Nathan le proclame messie. Ses lettres partent dans tout le monde juif."],
-  ['Smyrne', 27.1, 38.4, 1665.9, 'Retour triomphal', "À l'automne 1665, Smyrne l'acclame. Le mouvement est à son sommet."],
-  ['Constantinople', 29.0, 41.0, 1666.1, 'Arrestation', "Début 1666, il est arrêté à son arrivée sur ordre du grand vizir."],
-  ['Gallipoli', 26.67, 40.4, 1666.25, 'Gallipoli', "Détenu dans une forteresse, mais dans des conditions souples : des visiteurs affluent de loin."],
-  ['Andrinople', 26.55, 41.67, 1666.7, 'Andrinople : la conversion', "16 septembre. Face au sultan Mehmed IV, il choisit l'islam et devient Aziz Mehmed Efendi."],
-  ['Ulcinj', 19.2, 41.9, 1673, 'Exil à Ulcinj', "Exilé à Dulcigno (Ulcinj, aujourd'hui au Monténégro), il y meurt vers le 17 septembre 1676."],
+const WP = [ /* nom, lon, lat, année (tracé de la route) */
+  ['Smyrne', 27.1, 38.4, 1626], ['Salonique', 22.9, 40.6, 1651], ['Constantinople', 29.0, 41.0, 1658], ['Jérusalem', 35.2, 31.8, 1662],
+  ['Le Caire', 31.2, 30.0, 1663], ['Gaza', 34.5, 31.5, 1665.3], ['Alep', 37.16, 36.2, 1665.55], ['Smyrne', 27.1, 38.4, 1665.8],
+  ['Constantinople', 29.0, 41.0, 1666.1], ['Gallipoli', 26.67, 40.4, 1666.25], ['Andrinople', 26.55, 41.67, 1666.7], ['Ulcinj', 19.2, 41.9, 1673],
 ];
+const LIFE = [ /* année, titre, texte */
+  [1626, 'Naissance à Smyrne', "Né le 1er août 1626 (le 9 Av, jour de deuil, selon la tradition) à Smyrne, l'actuelle Izmir. Son père Mordekhaï, venu de Patras en Morée, devient l'agent de marchands anglais."],
+  [1644, 'Un jeune kabbaliste', "Élève de Joseph Escapa, grand rabbin de Smyrne, il étudie la Bible, le Talmud puis la kabbale et le Zohar. Vers 18 ans, ses maîtres le tiennent pour un esprit hors du commun. Il vit en ascète."],
+  [1648, 'Il se dit messie', "À 22 ans, il prononce en public le Nom divin, interdit, et se présente comme le rédempteur. Une lecture du Zohar fixait la délivrance d'Israël à cette année-là. Peu de gens le suivent alors."],
+  [1651, "Chassé de Smyrne", "Vers 1651 (ou 1654), les rabbins prononcent contre lui le herem, une mise au ban. Il erre de ville en ville. À Salonique, il célèbre ses « noces » avec la Torah, et les rabbins l'expulsent à leur tour."],
+  [1658, 'Constantinople', "Le prédicateur Abraham Yakhini le reconnaît. Il produit une « ancienne prophétie » annonçant un messie nommé Sabbataï, fils de Mordekhaï, un texte que l'on tient pour un faux fabriqué par Yakhini lui-même."],
+  [1662, 'Jérusalem', "Il s'établit en Terre sainte. La communauté de Jérusalem l'envoie ensuite en Égypte collecter des fonds."],
+  [1663, 'Le Caire', "Il gagne la confiance de Raphaël Joseph Halabi, riche maître de la Monnaie au service des Ottomans, qui finance ses activités. Il y épouse Sarah, une orpheline venue de Pologne (1664)."],
+  [1665, 'Gaza, puis le triomphe', "Au printemps, le jeune kabbaliste Nathan de Gaza le proclame messie et annonce le début de l'ère messianique pour 1666. Acclamé à Alep, puis à Smyrne à l'automne, il écarte le grand rabbin de la ville et distribue déjà les royaumes du monde à ses fidèles."],
+  [1666, "L'année de tous les signes", "Arrêté dès son arrivée à Constantinople (février), il est enfermé deux mois puis transféré à la forteresse d'Abydos, sur les Dardanelles, où les pèlerins affluent. Le 16 septembre, à Andrinople, sommé de servir de cible aux archers pour prouver sa nature divine, il choisit l'islam et devient Aziz Mehmed Efendi."],
+  [1667, 'Une double vie', "Il touche une pension du sultan, prêche l'islam aux Juifs, mais garde des prières et des rites juifs et kabbalistes. Il présente sa conversion comme un ordre divin. Quelques centaines de familles le suivent dans l'islam."],
+  [1673, 'Exil à Ulcinj', "Ce double jeu finit par lasser la cour. Mehmed IV l'exile à Dulcigno (Ulcinj, aujourd'hui au Monténégro), sur l'Adriatique."],
+  [1676, 'Mort en exil', "Il meurt à Ulcinj vers le 17 septembre 1676. Ses fidèles convertis deviendront les Dönme (« convertis », en turc) ; un siècle plus tard, Jacob Frank se dira son successeur."],
+];
+const WORLD = [ /* année, type (w : monde, j : monde juif), titre, texte */
+  [1626, 'w', 'Manhattan', "Les Hollandais « achètent » l'île de Manhattan aux Lenapes. Leur comptoir, la Nouvelle-Amsterdam, deviendra New York."],
+  [1632, 'w', 'Le Taj Mahal', "En Inde, l'empereur moghol Shah Jahan lance la construction du Taj Mahal."],
+  [1633, 'w', 'Galilée condamné', "À Rome, l'Inquisition condamne Galilée pour avoir défendu que la Terre tourne autour du Soleil."],
+  [1642, 'w', "L'Angleterre en guerre civile", "Le roi Charles Ier et le Parlement entrent en guerre. Le conflit durera sept ans."],
+  [1644, 'w', 'La Chine change de dynastie', "Les Ming tombent ; les Mandchous entrent à Pékin et fondent la dynastie Qing."],
+  [1648, 'j', 'Les massacres de Khmelnytsky', "En Pologne-Ukraine, la révolte des Cosaques détruit des centaines de communautés juives. Des dizaines de milliers de morts : un traumatisme qui nourrit l'attente du messie."],
+  [1648, 'w', 'Fin de la guerre de Trente Ans', "Les traités de Westphalie (octobre) mettent fin à trente ans de guerre en Europe centrale."],
+  [1648, 'w', 'Un sultan de six ans', "À Constantinople, le sultan Ibrahim est déposé puis exécuté. Son fils Mehmed IV monte sur le trône : c'est devant lui que Sabbataï se convertira en 1666."],
+  [1649, 'w', 'Un roi décapité', "Le 30 janvier, Charles Ier est exécuté à Londres. L'Angleterre devient une république, bientôt dirigée par Cromwell."],
+  [1654, 'j', 'Premiers Juifs à New York', "Chassés de Recife (Brésil) par les Portugais, 23 Juifs débarquent à la Nouvelle-Amsterdam : la première communauté juive d'Amérique du Nord."],
+  [1656, 'j', 'Le retour des Juifs en Angleterre', "Le rabbin Menasseh ben Israël plaide auprès de Cromwell : le messie viendra quand les Juifs seront dispersés jusqu'au bout de la terre. Ils sont de nouveau tolérés à Londres, 366 ans après leur expulsion."],
+  [1656, 'j', 'Spinoza mis au ban', "À Amsterdam, la communauté juive prononce le herem contre le jeune philosophe Baruch Spinoza."],
+  [1656, 'w', 'Les Köprülü au pouvoir', "Köprülü Mehmed Pacha devient grand vizir et redresse l'Empire ottoman. Son fils Fazıl Ahmed lui succède en 1661 : c'est lui qui fera arrêter Sabbataï."],
+  [1661, 'w', 'Louis XIV gouverne seul', "À la mort de Mazarin, le jeune roi de France décide de régner sans Premier ministre."],
+  [1664, 'w', 'New York', "Les Anglais prennent la Nouvelle-Amsterdam et la rebaptisent New York."],
+  [1665, 'w', 'La Grande Peste de Londres', "L'épidémie tue environ 100 000 personnes, près d'un quart de la ville."],
+  [1665, 'j', "L'Europe en parle", "En décembre, depuis Londres, Henry Oldenburg écrit à Spinoza que tout le monde parle d'une rumeur : les Juifs vont retourner dans leur pays."],
+  [1666, 'j', 'On prépare le départ', "Dans plusieurs villes, des fidèles vendent leurs biens, ferment boutique et se préparent au voyage. À Hambourg, Glückel de Hameln raconte que son beau-père a rempli des tonneaux de provisions pour la Terre sainte ; ils restent prêts pendant trois ans."],
+  [1666, 'j', 'On parie à Londres', "Le 19 février, Samuel Pepys note dans son journal qu'un Juif de Londres offre de payer 100 livres contre 10 si l'homme de Smyrne est reconnu roi par les princes d'Orient d'ici deux ans."],
+  [1666, 'j', 'Le Maroc et ses Juifs', "Vers juin, Moulay al-Rachid prend Fès : la dynastie alaouite, qui règne toujours, commence. Les nombreuses communautés juives du Maroc comptent parmi les plus ferventes pour Sabbataï. Aucun lien n'est établi entre les deux événements."],
+  [1666, 'w', 'Le Grand Incendie de Londres', "Du 2 au 6 septembre, le feu détruit la cité, quelques jours avant la conversion d'Andrinople. Beaucoup y voient un signe de fin des temps."],
+  [1666, 'w', "L'année miraculeuse de Newton", "Réfugié à la campagne à cause de la peste, Isaac Newton avance sur la lumière, le calcul et la gravitation. En décembre, Colbert fonde l'Académie des sciences à Paris."],
+  [1669, 'w', 'Les Ottomans prennent la Crète', "Après 21 ans de siège, Candie tombe aux mains de Fazıl Ahmed Köprülü, le vizir qui avait fait arrêter Sabbataï."],
+  [1670, 'j', 'Les Juifs chassés de Vienne', "L'empereur Léopold Ier expulse les Juifs de Vienne et de Basse-Autriche."],
+  [1672, 'w', 'Les Ottomans en Podolie', "L'Empire ottoman prend Kamianets à la Pologne. C'est en Podolie que naîtra Jacob Frank, en 1726."],
+  [1673, 'w', 'Sobieski à Khotyn', "Le Polonais Jan Sobieski bat l'armée ottomane. Il deviendra roi l'année suivante."],
+  [1675, 'j', "La grande synagogue d'Amsterdam", "Les Juifs portugais d'Amsterdam inaugurent l'Esnoga, l'une des plus grandes synagogues d'Europe, toujours debout."],
+  [1676, 'w', 'La vitesse de la lumière', "À Paris, Ole Rømer montre que la lumière ne se propage pas instantanément, en observant les lunes de Jupiter."],
+];
+const WCOL = { s: '#e8b84a', j: '#b093ff', w: '#ff6b4a' };
+const TL0 = 1626, TL1 = 1676, TLX = y => -7.6 + (y - TL0) / (TL1 - TL0) * 15.8, TLY = -6.7;
 let yr = 1626;
 addScene({ cam: [0, 0, 21], look: [0, 0, 0], build(g) {
-  { const gp = []; for (let lo = 15; lo <= 40; lo += 2) for (let la = 27; la <= 46; la += 2) gp.push(PM(lo, la));
+  { const gp = []; for (let lo = 15; lo <= 40; lo += 2) for (let la = 30; la <= 46; la += 2) gp.push(PM(lo, la));
     g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(gp), new THREE.PointsMaterial({ size: .07, color: '#3c3752', transparent: true, opacity: .8 }))); }
   const pts = WP.map((w, i) => { const p = PM(w[1], w[2]); p.z = Math.sin(i * 1.3) * .6; return p; });
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
@@ -410,11 +459,27 @@ addScene({ cam: [0, 0, 21], look: [0, 0, 0], build(g) {
   WP.forEach((w, i) => {
     const p = pts[i]; if (seen[w[0]]) return; seen[w[0]] = 1;
     const m = new THREE.Mesh(DOTG, new THREE.MeshBasicMaterial({ color: '#4a4560' })); m.scale.setScalar(.2); m.position.copy(p); g.add(m);
-    const l = makeLabel(w[0], { px: 40, color: '#d9d2ea', scale: .62 }); l.position.set(p.x + (LEFT.includes(w[0]) ? -1.5 : 1.45), p.y + (w[0] === 'Gallipoli' || w[0] === 'Smyrne' ? -.55 : .5), 0); g.add(l);
+    const l = makeLabel(w[0], { px: 40, color: '#d9d2ea', scale: .62 }); l.position.set(p.x + (LEFT.includes(w[0]) ? -1.5 : 1.3), p.y + (w[0] === 'Gallipoli' || w[0] === 'Smyrne' || w[0] === 'Gaza' ? -.55 : .5), 0); g.add(l);
     stops.push({ m, first: w[3], on: false });
   });
   const mk = glow('#ffd77a', 2.8, .95), mkb = new THREE.Mesh(DOTG, new THREE.MeshBasicMaterial({ color: '#fff0c4' })); mkb.scale.setScalar(.2); g.add(mk, mkb);
-  const yl = makeLabel('1626', { px: 90, color: '#fbf6ea', scale: 1.0 }); yl.position.set(-4.4, -4.6, 0); g.add(yl);
+  const yl = makeLabel('1626', { px: 90, color: '#fbf6ea', scale: 1.0 }); yl.position.set(-5.6, -4.9, 0); g.add(yl);
+
+  /* frise : sa vie au-dessus de la ligne, le monde en dessous */
+  g.add(curveLine([new V3(TLX(TL0), TLY, 0), new V3(TLX(TL1), TLY, 0)], '#5a5470', .7));
+  const prog = new THREE.Mesh(new THREE.BoxGeometry(1, .05, .05), new THREE.MeshBasicMaterial({ color: '#e8b84a' })); prog.geometry.translate(.5, 0, 0); prog.position.set(TLX(TL0), TLY, 0); g.add(prog);
+  for (let y = 1630; y <= 1670; y += 10) { const l = makeLabel(String(y), { px: 32, color: '#7d7690', scale: .45 }); l.position.set(TLX(y), TLY + .78, 0); g.add(l); g.add(curveLine([new V3(TLX(y), TLY - .12, 0), new V3(TLX(y), TLY + .12, 0)], '#5a5470', .6)); }
+  const ticks = [], cnt = {};
+  LIFE.forEach(e => ticks.push({ y: e[0], k: 's' }));
+  WORLD.forEach(e => ticks.push({ y: e[0], k: e[1] }));
+  ticks.forEach(tk => {
+    const key = tk.y + (tk.k === 's' ? 's' : 'w'), n = cnt[key] = (cnt[key] || 0) + 1;
+    const m = new THREE.Mesh(DOTG, new THREE.MeshBasicMaterial({ color: '#4a4560' })); m.scale.setScalar(.09); m.position.set(TLX(tk.y), TLY + (tk.k === 's' ? .3 : -.3 - (n - 1) * .2), 0);
+    const h = glow(WCOL[tk.k], .9, 0); h.position.copy(m.position); g.add(m, h);
+    Object.assign(tk, { m, h, c: new THREE.Color(WCOL[tk.k]) });
+  });
+  const cursor = curveLine([new V3(0, TLY - 1.4, 0), new V3(0, TLY + .5, 0)], '#ffffff', .5); g.add(cursor);
+
   const tmp = new V3(), n = WP.length;
   return { update(t) {
     let i = 0; while (i < n - 2 && yr >= WP[i + 1][3]) i++;
@@ -423,12 +488,22 @@ addScene({ cam: [0, 0, 21], look: [0, 0, 0], build(g) {
     trail.geometry.setDrawRange(0, Math.floor(idxN * u / 3) * 3);
     stops.forEach(s => { const on = s.first <= yr; if (on !== s.on) { s.on = on; s.m.material.color.set(on ? '#e8b84a' : '#4a4560'); s.m.scale.setScalar(on ? .3 : .2); } });
     yl.set(String(yr));
+    const cx = TLX(yr); prog.scale.x = Math.max(.001, cx - TLX(TL0)); cursor.position.x = cx;
+    ticks.forEach(tk => { const past = tk.y <= yr, here = tk.y === yr;
+      tk.m.material.color.copy(past ? tk.c : DIMC); tk.m.scale.setScalar(here ? .17 + .03 * Math.sin(t * 4) : past ? .11 : .08);
+      tk.h.material.opacity = here ? .9 : past ? .25 : 0; });
   } };
 } });
+const YEARS = [...new Set([...LIFE.map(e => e[0]), ...WORLD.map(e => e[0])])].sort((a, b) => a - b);
 bind('yr', v => {
-  yr = v; $('#yrv').textContent = v; let w = WP[0]; WP.forEach(x => { if (x[3] <= v) w = x; });
-  $('#yrt').textContent = w[4]; $('#yrd').textContent = w[5];
+  yr = v; $('#yrv').textContent = v; let w = LIFE[0]; LIFE.forEach(x => { if (x[0] <= v) w = x; });
+  $('#yrt').textContent = w[1]; $('#yrd').textContent = (w[0] !== v ? w[0] + ' · ' : '') + w[2];
+  let we = WORLD.filter(e => e[0] === v), head = 'Au même moment';
+  if (!we.length) { const last = WORLD.filter(e => e[0] <= v).pop(); we = last ? WORLD.filter(e => e[0] === last[0]) : []; head = 'Peu avant'; }
+  $('#yrw').innerHTML = `<span class="yy">${head.toUpperCase()}</span>` + (we.length ? we.map(e => `<span class="wl"><span class="yy">${e[0]}</span><b style="color:${WCOL[e[1]]}">${e[2]}</b> · ${e[3]}</span>`).join('') : '<span class="wl">—</span>');
 });
+const yrJump = d => { const el = document.getElementById('yr'), v = +el.value; const nx = d > 0 ? YEARS.find(y => y > v) : [...YEARS].reverse().find(y => y < v); if (nx !== undefined) { el.value = nx; el.dispatchEvent(new Event('input')); } };
+$('#yrprev').onclick = () => yrJump(-1); $('#yrnext').onclick = () => yrJump(1);
 
 /* ═══════════ 03 · Les acteurs ═══════════ */
 const PPL = [
@@ -439,14 +514,15 @@ const PPL = [
   { id: 'yak', name: 'Abraham Yakhini', x: 5.4, y: 1.4, z: -.8, k: 's', t: "Prédicateur, disciple de Joseph di Trani. Il confirme la mission de Sabbataï et devient l'un de ses premiers soutiens." },
   { id: 'pri', name: 'Samuel Primo', x: 1.2, y: 4.6, z: .6, k: 's', t: "Secrétaire de Sabbataï : il met par écrit ses paroles et les fait circuler." },
   { id: 'car', name: 'Abraham Miguel Cardozo', x: -6.4, y: -.4, z: -1.2, k: 's', t: "Ancien converso devenu théologien du mouvement. Il élabore une doctrine après 1666 et attend le retour de Sabbataï." },
-  { id: 'sas', name: 'Jacob Sasportas', x: 6.2, y: 4.2, z: 1.4, k: 'o', t: "Rabbin à Hambourg. Il combat le mouvement dès le début et en garde une chronique critique." },
+  { id: 'esc', name: 'Joseph Escapa', x: 6.0, y: -1.3, z: .4, k: 'o', t: "Grand rabbin de Smyrne et premier maître de Sabbataï, qu'il forme au Talmud. Il est parmi les rabbins qui le mettent au ban vers 1651." },
+  { id: 'sas', name: 'Jacob Sasportas', x: 6.2, y: 4.2, z: 1.4, k: 'o', t: "Né à Oran, rabbin au Maroc puis à Hambourg. Il combat le mouvement dès le début et en garde une chronique critique." },
   { id: 'moh', name: 'Sultan Mehmed IV', x: -1.8, y: -5.6, z: 1, k: 'p', t: "Souverain ottoman. C'est devant lui que Sabbataï est amené à Andrinople en septembre 1666." },
   { id: 'kop', name: 'Fazıl Ahmed Köprülü', x: 2.8, y: -6.2, z: -.6, k: 'p', t: "Grand vizir. Il fait arrêter Sabbataï en 1666 et préside à son interrogatoire." },
   { id: 'van', name: 'Vani Efendi', x: -5.0, y: -6.2, z: -.4, k: 'p', t: "Prédicateur de la cour, présent lors de l'interrogatoire d'Andrinople." },
 ];
 const PL = [
   { a: 'nat', b: 'sab', k: 's', r: 'prophète' }, { a: 'sar', b: 'sab', k: 's', r: 'épouse' }, { a: 'hal', b: 'sab', k: 's', r: 'protecteur' }, { a: 'yak', b: 'sab', k: 's', r: 'confirme sa mission' },
-  { a: 'pri', b: 'sab', k: 's', r: 'secrétaire' }, { a: 'car', b: 'sab', k: 's', r: 'défenseur après 1666', dash: 1 }, { a: 'sas', b: 'sab', k: 'o', r: 'adversaire' }, { a: 'sas', b: 'nat', k: 'o', r: 'conteste ses lettres' },
+  { a: 'pri', b: 'sab', k: 's', r: 'secrétaire' }, { a: 'car', b: 'sab', k: 's', r: 'défenseur après 1666', dash: 1 }, { a: 'sas', b: 'sab', k: 'o', r: 'adversaire' }, { a: 'esc', b: 'sab', k: 'o', r: 'maître, puis le met au ban' }, { a: 'sas', b: 'nat', k: 'o', r: 'conteste ses lettres' },
   { a: 'kop', b: 'sab', k: 'p', r: 'arrestation' }, { a: 'moh', b: 'sab', k: 'p', r: 'conversion' }, { a: 'van', b: 'sab', k: 'p', r: 'interrogatoire' }, { a: 'kop', b: 'moh', k: 'p', r: '' },
 ];
 const NCOL = { s: '#e8b84a', o: '#ff6b8a', p: '#8fa3c0', c: '#ffffff' };
