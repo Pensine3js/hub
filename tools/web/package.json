@@ -1,0 +1,3 @@
+{ "name": "pensine-tools", "private": true, "type": "module",
+  "scripts": { "vendor": "node build.mjs", "encode": "node encode.mjs" },
+  "dependencies": { "three": "0.187.0", "postprocessing": "6.39.6", "esbuild": "0.28.2", "@gltf-transform/core": "4.5.1", "@gltf-transform/extensions": "4.5.1", "draco3dgltf": "1.5.9", "ktx2-encoder": "0.6.0", "sharp": "0.35.6" } }
