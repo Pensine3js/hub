@@ -174,6 +174,6 @@ export function fugitives(n = 15, fibres = 5, seg = 44){
       gl_Position=projectionMatrix*viewMatrix*vec4(p+S*position.y*w,1.);
     }`,
     fragmentShader: /* glsl */`uniform vec3 uInk; uniform float uTime,uGlow; varying vec3 vL;
-    void main(){ float b=1.-vL.y*vL.y; float k=b*b*vL.z*smoothstep(0.,.16,vL.x)*pow(1.-vL.x,.8)*(.55+.45*sin(vL.x*11.-uTime*1.6)); gl_FragColor=vec4(mix(uInk,vec3(1.),.35)*k*.72*uGlow,1.); }` }));
+    void main(){ float b=1.-vL.y*vL.y; float k=b*b*vL.z*smoothstep(0.,.42,vL.x)*pow(1.-vL.x,.7)*(.55+.45*sin(vL.x*11.-uTime*1.6)); gl_FragColor=vec4(mix(uInk,vec3(1.),.35)*k*.66*uGlow,1.); }` }));
   m.frustumCulled = false; m.renderOrder = 4; return m;
 }
