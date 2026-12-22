@@ -45,7 +45,7 @@ const FOG_U = { uMoon: LIGHT.uMoon, uCandle: LIGHT.uCandle, uGlowC: LIGHT.uGlowC
 export function withFog(mat, additive = false){
   Object.assign(mat.uniforms, FOG_U);
   mat.vertexShader = mat.vertexShader.replace('void main()', 'varying vec3 vFogP; void main()').replace(/}\s*$/, ' vec4 fp=inverse(projectionMatrix)*gl_Position; vFogP=(inverse(viewMatrix)*vec4(fp.xyz/fp.w,1.)).xyz; }');
-  mat.fragmentShader = mat.fragmentShader.replace('void main()', FOG + '\nvarying vec3 vFogP;\nvoid main()').replace(/}\s*$/, ` vec4 fg=fogAt(vFogP); gl_FragColor.rgb=gl_FragColor.rgb*fg.a${additive ? '' : '+fg.rgb'}; }`);
+  mat.fragmentShader = mat.fragmentShader.replace('void main()', FOG + '\nvarying vec3 vFogP;\nvoid main()').replace(/}\s*$/, ` vec4 fg=fogAt(vFogP); gl_FragColor.rgb=gl_FragColor.rgb*fg.a${additive ? '' : '+fg.rgb'}; if(!(dot(gl_FragColor.rgb,vec3(1.))<1e4)) gl_FragColor=vec4(0.,0.,0.,1.); }`);   // un seul NaN noircirait l'image entière via le bloom
   return mat;
 }
 

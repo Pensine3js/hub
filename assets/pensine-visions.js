@@ -139,7 +139,7 @@ export function buildVision(reflect, floorY){
         float sig(vec2 p,float R,float w,float n,float sp){ float r=length(p), y=(r-R)/w; float ln=exp(-pow((abs(y)-.62)*26.*w,2.)*60.)*.7; if(abs(y)>.5) return ln; float x=atan(p.y,p.x)/6.2831853*n+uTime*sp; return ln+textureGrad(uGlyph,vec2(x/32.,.5-y),dFdx(vec2(p.x,p.y))*vec2(.02),dFdy(p)*.02).r; }
         void main(){ vec2 p=vW.xz; float r=length(p), D=distance(cameraPosition,vW); vec3 V=(cameraPosition-vW)/D;
           float e=.02+D*.004, h=wave(p); vec3 N=normalize(vec3(h-wave(p+vec2(e,0.)),e,h-wave(p+vec2(0.,e)))); N.xz*=1./(1.+D*.012); 
-          float F=.05+.95*pow(1.-max(dot(normalize(N),V),0.),4.);
+          float F=.05+.95*pow(max(1.-dot(normalize(N),V),0.),4.);
           vec2 ruv=vRP.xy/vRP.w+N.xz*vec2(.10,.22)*min(1.,9./D+.25); vec3 rf=vec3(0.); for(int i=0;i<4;i++){ float a=float(i)*1.5708+ign(gl_FragCoord.xy)*1.5708; rf+=textureLod(uRefl,ruv+vec2(cos(a)*.0012,sin(a)*.0045),1.2).rgb; } rf*=.25;
           vec2 q=p-V.xz/max(V.y,.22)*.35+N.xz*.55; float sg=sig(q,8.35,.85,64.,.05)+.7*sig(q,11.6,1.1,64.,-.035)+.45*sig(q,16.2,1.5,64.,.02);
           /* onde de lumière : toutes les 18 s, elle part de la vasque et réveille les sceaux */

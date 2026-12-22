@@ -68,7 +68,7 @@ export function liquidMaterial(){
       if(uGalaxy>0.) for(int i=0;i<3;i++){ float z=.15+float(i)*.3; vec2 q=swirl(p+T.xz/max(-T.y,.35)*z,1.6)*(9.+float(i)*5.), c=floor(q); float k=h31(vec3(c,float(i)+3.)); vec2 o=vec2(h31(vec3(c,7.)),h31(vec3(c,11.)))*.6+.2;
         glow+=uGalaxy*smoothstep(.72,1.,k)*exp(-dot(fract(q)-o,fract(q)-o)*160.)*(.6+.4*sin(uTime*2.+k*80.))*mix(uInk,vec3(1.,.86,.66),h31(vec3(c,5.)))*(5.-float(i)); }
       vec3 body=glow*(.24+.72*core)*uGlow+vec3(.006,.012,.022);
-      float F=.12+.88*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y);
+      float F=.12+.88*pow(max(1.-dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y);
       vec3 col=body*(1.-F)+(envDir(R,1.)+orbReflect(vW,R,.05))*F;
       col+=uInk*.25*exp(-(1.-r)*34.)*uGlow;
       gl_FragColor=vec4(col,1.);
@@ -132,7 +132,7 @@ export function orbMaterial(color, seed = 0){
     fragmentShader: /* glsl */`${NOISE}${ENV}
     uniform float uTime,uDim,uBoost,uSeed; uniform vec3 uColor; varying vec3 vW,vO,vN,vC;
     void main(){
-      vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=max(dot(N,V),0.), F=.04+.96*pow(1.-nv,5.);
+      vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=max(dot(N,V),0.), F=.04+.96*pow(max(1.-nv,0.),5.);
       vec3 n=normalize(vO), rd=refract(normalize(vO-vC),n,.69); float R=length(vO), L=-2.*dot(vO,rd);
       vec3 acc=vec3(0.); float tr=1., st=L/18., j=.4+.2*ign(gl_FragCoord.xy);
       for(int i=0;i<18;i++){ vec3 p=(vO+rd*(float(i)+j)*st)/R; float r=length(p); float a=uTime*.25+r*2.5+uSeed; float c=cos(a),s=sin(a); p.xz=mat2(c,-s,s,c)*p.xz;
@@ -174,6 +174,6 @@ export function fugitives(n = 15, fibres = 5, seg = 44){
       gl_Position=projectionMatrix*viewMatrix*vec4(p+S*position.y*w,1.);
     }`,
     fragmentShader: /* glsl */`uniform vec3 uInk; uniform float uTime,uGlow; varying vec3 vL;
-    void main(){ float b=1.-vL.y*vL.y; float k=b*b*vL.z*smoothstep(0.,.42,vL.x)*pow(1.-vL.x,.7)*(.55+.45*sin(vL.x*11.-uTime*1.6)); gl_FragColor=vec4(mix(uInk,vec3(1.),.35)*k*.66*uGlow,1.); }` }));
+    void main(){ float b=1.-vL.y*vL.y; float k=b*b*vL.z*smoothstep(0.,.42,vL.x)*pow(max(1.-vL.x,0.),.7)*(.55+.45*sin(vL.x*11.-uTime*1.6)); gl_FragColor=vec4(mix(uInk,vec3(1.),.35)*k*.66*uGlow,1.); }` }));
   m.frustumCulled = false; m.renderOrder = 4; return m;
 }
