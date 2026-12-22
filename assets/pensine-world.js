@@ -1,6 +1,7 @@
 /* La crypte de La Pensine : chargement des assets Blender, éclairage cuit réactivable, reflets, atmosphère, post-traitement. */
 import * as THREE from './vendor/pensine-vendor.js';
 import { shared, NOISE, liquidMaterial, MAX_ORBS } from './pensine-shaders.js';
+import { JET, VISION, RUIN, bakeSky, buildVision } from './pensine-visions.js';
 
 const ASSETS = new URL('.', import.meta.url).href;
 const FLOOR_Y = -3.6;
@@ -14,6 +15,12 @@ export const LIGHT = {
   uShaft: { value: .026 },
   uFogD: { value: .016 },
 };
+
+if (JET){
+  LIGHT.uMoon.value.setRGB(...VISION.moon); LIGHT.uCandle.value.setRGB(...VISION.candle); LIGHT.uGlowC.value.setRGB(...VISION.glow); LIGHT.uShaft.value = VISION.shaft; LIGHT.uFogD.value = VISION.fog;
+  shared.uInk.value.setRGB(...VISION.ink); shared.uDeep.value.setRGB(...VISION.deep); shared.uGalaxy.value = JET === 2 ? 1 : 0;
+}
+const RUNE = (VISION.rune ?? [.42, .70, 1]).map(x => x.toFixed(3)).join();
 
 /* Brume analytique : absorption, nappe au sol et rai de lune (intersection rayon / cône exacte, sans surcoût de remplissage). */
 export const FOG = /* glsl */`
@@ -43,7 +50,7 @@ export function withFog(mat, additive = false){
 }
 
 /* Matériau PBR standard dont l'éclairage diffus vient des trois lightmaps Cycles (R lune, V bougies, B liquide). */
-function litMaterial(src, { light, range, detail, detailScale, reflect, env = 1, runes = false }){
+function litMaterial(src, { light, range, detail, detailScale, reflect, env = 1, runes = false, ruin = null }){
   const pair = !!reflect;   // sol : lightmap de 60° partagée par deux secteurs voisins
   const m = new THREE.MeshStandardMaterial({ map: src.map, normalMap: src.normalMap, roughnessMap: src.roughnessMap, metalnessMap: src.metalnessMap, aoMap: src.aoMap ?? src.roughnessMap, lightMap: light, roughness: 1, metalness: 1, envMapIntensity: env });
   m.normalScale.copy(src.normalScale);
@@ -53,10 +60,10 @@ function litMaterial(src, { light, range, detail, detailScale, reflect, env = 1,
     s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vWP; ${reflect ? 'uniform mat4 uReflM; varying vec4 vRP;' : ''}\nvoid main() {`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n wq=modelMatrix*wq; vWP=wq.xyz; ${pair ? 'vLightMapUv.x=(vLightMapUv.x+float(gl_InstanceID%2))*.5;' : ''} ${reflect ? 'vRP=uReflM*wq;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vWP; uniform vec3 uRange; uniform sampler2D uDetail; uniform vec2 uDS; uniform float uFlick,uGlow; uniform int uOrbN; uniform vec4 uOrbP[${MAX_ORBS}]; uniform vec3 uOrbC[${MAX_ORBS}];
-      ${reflect ? 'uniform sampler2D uRefl; uniform float uReflLod; varying vec4 vRP;' : ''}\n${FOG}\nvoid main() {`)
+      ${reflect ? 'uniform sampler2D uRefl; uniform float uReflLod; varying vec4 vRP;' : ''}\n${FOG}\nvoid main() {\n${ruin ? ruin.cut : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n vec3 det=texture2D(uDetail,vMapUv*uDS).rgb; roughnessFactor=clamp(roughnessFactor+(det.b-.5)*.35*smoothstep(.08,.3,roughnessFactor),.03,1.);`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; mapN.xy += (det.rg*2.-1.)*.55*smoothstep(.08,.35,roughnessFactor);'))
-      .replace('#include <emissivemap_fragment>', runes ? `float rune=texture2D(lightMap,vLightMapUv).a; totalEmissiveRadiance+=vec3(.42,.70,1.)*rune*rune*(.30+1.1*uGlow*(.6+.4*sin(atan(vWP.z,vWP.x)*3.-uFogTime*.55)));` : '')
+      .replace('#include <emissivemap_fragment>', runes ? `float rune=texture2D(lightMap,vLightMapUv).a; totalEmissiveRadiance+=vec3(${RUNE})*rune*rune*(.30+1.1*uGlow*(.6+.4*sin(atan(vWP.z,vWP.x)*3.-uFogTime*.55)));` : ruin ? ruin.glow : '')
       .replace('#include <lights_fragment_maps>', /* glsl */`
         vec3 fwn=fwidth(normal); material.roughness=min(1.,sqrt(material.roughness*material.roughness+min(dot(fwn,fwn)*.35,.2)));   // anti-scintillement du relief
         vec3 lm=texture2D(lightMap,vLightMapUv).rgb; lm=lm*lm*uRange;
@@ -75,7 +82,7 @@ function litMaterial(src, { light, range, detail, detailScale, reflect, env = 1,
           float nh=max(dot(wn,normalize(l+vv)),0.), dd=nh*nh*(a2-1.)+1.; reflectedLight.directSpecular+=uCandle*uFlick*material.specularColor*min(a2/(PI*dd*dd)*.25,30.)*nl*9./q; }` : ''}`}`)
       .replace('#include <fog_fragment>', 'vec4 fg=fogAt(vWP); gl_FragColor.rgb=gl_FragColor.rgb*fg.a+fg.rgb;');
   };
-  m.customProgramCacheKey = () => `lit${!!reflect}${runes}`;
+  m.customProgramCacheKey = () => `lit${!!reflect}${runes}${!!ruin}`;
   return m;
 }
 
@@ -98,9 +105,12 @@ export async function loadWorld(renderer, onProgress = () => {}){
   const node = {}; glb.scene.traverse(o => { if (o.isMesh) node[o.name] = o; });
   for (const k of ['basin', 'floor', 'bay']) for (const s of ['map', 'normalMap', 'roughnessMap']){ const t = node[k].material[s]; if (t){ t.anisotropy = 8; if (k !== 'bay') t.wrapS = t.wrapT = THREE.RepeatWrapping; } }
 
+  if (JET === 2){   // cierges à la dérive sur l'eau
+    meta.clusters = meta.clusters.filter(c => c[0] < 10); for (let i = 0; i < 34; i++){ const r = 9 + 34 * Math.pow((i + .5) / 34, 1.25); meta.clusters.push([r, FLOOR_Y - .02, i * 137.5 + 20 * Math.sin(i * 5.1)]); }
+  }
   hdr.mapping = THREE.EquirectangularReflectionMapping; hdr.wrapS = THREE.RepeatWrapping; hdr.generateMipmaps = true; hdr.minFilter = THREE.LinearMipmapLinearFilter; hdr.needsUpdate = true;
-  shared.uEnv.value = hdr;
-  const pm = new THREE.PMREMGenerator(renderer), envMap = pm.fromEquirectangular(hdr).texture; pm.dispose();
+  const env = bakeSky(renderer, hdr); shared.uEnv.value = env;
+  const pm = new THREE.PMREMGenerator(renderer), envMap = pm.fromEquirectangular(env).texture; pm.dispose();
 
   const g = new THREE.Group();
   /* reflet planaire du sol mouillé */
@@ -109,12 +119,12 @@ export async function loadWorld(renderer, onProgress = () => {}){
 
   const basin = ring(node.basin.geometry, litMaterial(node.basin.material, { light: lBasin, range: meta.range.basin.map((x, i) => i ? x : x * .62), detail, detailScale: [5, 6], runes: true, env: 1.15 }), 3);
   const floor = ring(node.floor.geometry, litMaterial(node.floor.material, { light: lFloor, range: meta.range.floor, detail, detailScale: [4, 9], reflect }), 12);
-  const bay = ring(node.bay.geometry, litMaterial(node.bay.material, { light: lBay, range: meta.range.bay, detail, detailScale: [11, 11], env: .55 }), 12);
+  const bay = ring(node.bay.geometry, litMaterial(node.bay.material, { light: lBay, range: meta.range.bay, detail, detailScale: [11, 11], env: .55, ruin: RUIN }), 12);
 
   const pane = ring(node.pane.geometry, withFog(new THREE.ShaderMaterial({ uniforms: { uTime: shared.uTime },
     vertexShader: `varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=position; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }`,
     fragmentShader: `${NOISE} varying vec2 vU; varying vec3 vP;
-      void main(){ float x=(vU.x-.5)*2., y=vP.y; vec2 q=vec2(x+y*.62,x-y*.62)*2.1, f=abs(fract(q)-.5); vec2 id=floor(q);
+      void main(){ ${RUIN ? `vec3 vWP=vFogP; ${RUIN.cut}` : ''} float x=(vU.x-.5)*2., y=vP.y; vec2 q=vec2(x+y*.62,x-y*.62)*2.1, f=abs(fract(q)-.5); vec2 id=floor(q);
         float w=fwidth(y)*1.6, lead=smoothstep(.45-w,.485,max(f.x,f.y)); lead=max(lead,smoothstep(.045+w,.03,abs(x))); lead=max(lead,smoothstep(.05+w,.03,abs(fract(y*.55)-.5)));
         float c=.55+.6*h31(vec3(id,3.))+.5*(n3(vec3(q*3.,1.))-.5); float hz=smoothstep(-1.5,6.5,y);
         vec3 col=mix(vec3(.10,.19,.36),vec3(.40,.62,1.),hz)*c*(.30+.95*hz); gl_FragColor=vec4(col*(1.-lead*.97),1.); }` })), 12);
@@ -164,7 +174,10 @@ export async function loadWorld(renderer, onProgress = () => {}){
       vC=uMoon*lit*(.5+.5*sin(uTime*.7+s*3.))*1.1*min(1.,sz*sz/(px*px)*2.)*smoothstep(.6,2.,d); gl_PointSize=min(px,26.); gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vC*smoothstep(1.,.2,r),1.); }` })); dust.frustumCulled = false;
 
-  g.add(basin, floor, bay, pane, sky, candles, flames, liquid, vapor, dust);
+  g.add(basin, floor, candles, flames, liquid, vapor);
+  if (JET !== 2) g.add(bay, pane, dust);
+  if (!JET) g.add(sky);
+  const vision = buildVision(reflect, FLOOR_Y); if (vision) g.add(vision.group);
 
   /* bronze des armillaires */
   const cageMat = new THREE.MeshStandardMaterial({ color: '#8a5a2f', metalness: 1, roughness: .3, envMapIntensity: 1.5 });
@@ -174,7 +187,7 @@ export async function loadWorld(renderer, onProgress = () => {}){
 
   /* reflet planaire */
   const vcam = new THREE.PerspectiveCamera(), plane = new THREE.Plane(), pv = new THREE.Vector4(), qv = new THREE.Vector4(), up = new THREE.Vector3();
-  const hidden = [floor, liquid, vapor, dust];
+  const hidden = [floor, liquid, vapor, dust, ...(vision?.noReflect ?? [])];
   function renderReflection(scene, cam){
     const y = 2 * FLOOR_Y; cam.updateMatrixWorld();
     vcam.position.set(cam.position.x, y - cam.position.y, cam.position.z); up.set(0, 1, 0).applyQuaternion(cam.quaternion); vcam.up.set(up.x, -up.y, up.z);
@@ -188,18 +201,19 @@ export async function loadWorld(renderer, onProgress = () => {}){
     renderer.setRenderTarget(reflRT); renderer.clear(); renderer.render(scene, vcam); renderer.setRenderTarget(null); hidden.forEach((o, i) => o.visible = vis[i]);
   }
 
-  return { group: g, envMap, reflRT, basin, floor, bay, liquid, liquidMat, vapor, dust, cageGeo: node.cage.geometry, cageMat, renderReflection,
-    setSize(w, h, scale){ const W = Math.max(256, w * scale | 0), H = Math.max(144, h * scale | 0); reflRT.setSize(W, H); reflect.uReflLod.value = Math.log2(H) - 3.6; dust.material.uniforms.uPx.value = h; },
+  return { group: g, vision, envMap, reflRT, basin, floor, bay, liquid, liquidMat, vapor, dust, cageGeo: node.cage.geometry, cageMat, renderReflection,
+    setSize(w, h, scale){ const W = Math.max(256, w * scale | 0), H = Math.max(144, h * scale | 0); reflRT.setSize(W, H); reflect.uReflLod.value = Math.log2(H) - 3.6; dust.material.uniforms.uPx.value = h; if (vision) vision.uPx.value = h; },
     update(t){ LIGHT.uFlick.value = 1 + .055 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + .035 * Math.sin(t * 13.7 + 2) + .03 * Math.sin(t * 1.3); },
     drop(x, z, a = 1){ const d = liquidMat.uniforms.uDrops.value, i = this._d = ((this._d ?? -1) + 1) % d.length; d[i].set(x, z, shared.uTime.value, a); } };
 }
 
 /* Post-traitement : HDR 16 bits + MSAA, bloom réservé aux sources > 1, étalonnage, ACES. */
+const shade = (VISION.shade ?? [.90, .97, 1.10]).map(x => x.toFixed(3)).join(), light = (VISION.light ?? [1.04, 1, .95]).map(x => x.toFixed(3)).join();
 class Grade extends THREE.Effect {
   constructor(){ super('Grade', /* glsl */`
     float gh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void mainImage(const in vec4 c,const in vec2 uv,out vec4 o){ vec3 x=c.rgb; float l=dot(x,vec3(.2126,.7152,.0722));
-      x=mix(vec3(l),x,1.04); x*=mix(vec3(.90,.97,1.10),vec3(1.04,1.,.95),smoothstep(0.,.5,l));           // ombres froides, hautes lumières chaudes
+      x=mix(vec3(l),x,1.04); x*=mix(vec3(${shade}),vec3(${light}),smoothstep(0.,.5,l));           // ombres froides, hautes lumières chaudes
       vec2 q=uv-.5; q.x*=.9; x*=mix(1.,smoothstep(.86,.22,length(q)),.62);                                  // vignettage optique
       x+=(gh(uv*resolution+fract(time)*61.)-.5)*.018*(.03+sqrt(max(l,0.))); o=vec4(max(x,0.),c.a); }`, { blendFunction: THREE.BlendFunction.NORMAL }); }
 }
@@ -208,7 +222,7 @@ export function createPost(renderer, scene, camera){
   const composer = new THREE.EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
   composer.addPass(new THREE.RenderPass(scene, camera));
   const dof = new THREE.DepthOfFieldEffect(camera, { focusDistance: .1, focusRange: 5, bokehScale: 2.2, resolutionScale: .5 }), dofPass = new THREE.EffectPass(camera, dof); dofPass.enabled = false; composer.addPass(dofPass);
-  const bloom = new THREE.BloomEffect({ mipmapBlur: true, luminanceThreshold: 1, luminanceSmoothing: .35, intensity: .62, radius: .68, levels: 7 });
+  const bloom = new THREE.BloomEffect({ mipmapBlur: true, luminanceThreshold: 1, luminanceSmoothing: .35, intensity: VISION.bloom, radius: .68, levels: 7 });
   composer.addPass(new THREE.EffectPass(camera, bloom, new Grade(), new THREE.ToneMappingEffect({ mode: THREE.ToneMappingMode.ACES_FILMIC })));
   return { composer, dof, dofPass, bloom };
 }

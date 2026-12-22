@@ -7,6 +7,10 @@ export const shared = {
   uTime: { value: 0 },
   uGlow: { value: 1 },                 // pulsation du liquide
   uEnv: { value: null },               // HDRI équirectangulaire de la crypte
+  uSkyA: { value: 0 },                 // azimut de l'astre (visions mystiques)
+  uInk: { value: new THREE.Color(.80, .90, 1) },    // lueur des filaments et du liquide
+  uDeep: { value: new THREE.Color(.22, .42, .78) },
+  uGalaxy: { value: 0 },               // étoiles dans le liquide
   uOrbN: { value: 0 },
   uOrbP: { value: Array.from({ length: MAX_ORBS }, () => new THREE.Vector4()) },   // xyz + intensité
   uOrbC: { value: Array.from({ length: MAX_ORBS }, () => new THREE.Color()) },
@@ -22,8 +26,8 @@ float fbm3(vec3 p){ return n3(p)*.5+n3(p*2.03+7.1)*.25+n3(p*4.1+3.7)*.125; }
 float fbm4(vec3 p){ return fbm3(p)+n3(p*8.3+1.3)*.0625; }`;
 
 const ENV = /* glsl */`
-uniform sampler2D uEnv;
-vec3 envDir(vec3 d,float lod){ return textureLod(uEnv,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5),lod).rgb; }`;
+uniform sampler2D uEnv; uniform float uSkyA;
+vec3 envDir(vec3 d,float lod){ return textureLod(uEnv,vec2((atan(d.z,d.x)-uSkyA)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5),lod).rgb; }`;
 
 const ORBS = /* glsl */`
 uniform int uOrbN; uniform vec4 uOrbP[${MAX_ORBS}]; uniform vec3 uOrbC[${MAX_ORBS}];
@@ -38,7 +42,7 @@ export function liquidMaterial(){
     uniforms: { ...shared, uDrops: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)) }, uR: { value: 2.6 } },
     vertexShader: /* glsl */`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */`${NOISE}${ENV}${ORBS}
-    uniform float uTime,uGlow,uR; uniform vec4 uDrops[6]; varying vec3 vW;
+    uniform float uTime,uGlow,uR,uGalaxy; uniform vec3 uInk,uDeep; uniform vec4 uDrops[6]; varying vec3 vW;
     vec2 swirl(vec2 p,float k){ float r=length(p)/uR, a=uTime*.05+k*(1.-r)*(1.-r)*2.6; float c=cos(a),s=sin(a); return mat2(c,-s,s,c)*p; }
     float height(vec2 p){
       vec2 q=swirl(p,1.); vec2 w=vec2(n3(vec3(q*1.1,uTime*.09)),n3(vec3(q*1.1+9.,uTime*.08)))-.5;
@@ -57,12 +61,14 @@ export function liquidMaterial(){
       for(int i=0;i<12;i++){ float z=j+float(i)*.085; vec2 q=swirl(p+T.xz/max(-T.y,.35)*z,1.+z*.8);
         vec3 s=vec3(q*1.25,z*1.7-uTime*.06); vec2 w=vec2(n3(s),n3(s+5.2))-.5; float f=fbm3(vec3(q*1.9+w*3.2,z*2.+uTime*.05))/.875;
         float wisp=pow(max(1.-abs(f-.5)*10.,0.),3.5)*.8, haze=smoothstep(.5,.85,f)*.10; float d=wisp+haze;
-        glow+=tr*d*mix(vec3(.80,.90,1.),vec3(.22,.42,.78),z); tr*=exp(-(.13+d*.55)); }
+        glow+=tr*d*mix(uInk,uDeep,z); tr*=exp(-(.13+d*.55)); }
       float core=exp(-r*r*3.2);
+      if(uGalaxy>0.) for(int i=0;i<3;i++){ float z=.15+float(i)*.3; vec2 q=swirl(p+T.xz/max(-T.y,.35)*z,1.6)*(9.+float(i)*5.), c=floor(q); float k=h31(vec3(c,float(i)+3.)); vec2 o=vec2(h31(vec3(c,7.)),h31(vec3(c,11.)))*.6+.2;
+        glow+=uGalaxy*smoothstep(.72,1.,k)*exp(-dot(fract(q)-o,fract(q)-o)*160.)*(.6+.4*sin(uTime*2.+k*80.))*mix(uInk,vec3(1.,.86,.66),h31(vec3(c,5.)))*(5.-float(i)); }
       vec3 body=glow*(.24+.72*core)*uGlow+vec3(.006,.012,.022);
       float F=.12+.88*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); R.y=abs(R.y);
       vec3 col=body*(1.-F)+(envDir(R,1.)+orbReflect(vW,R,.05))*F;
-      col+=vec3(.7,.85,1.)*.25*exp(-(1.-r)*34.)*uGlow;
+      col+=uInk*.25*exp(-(1.-r)*34.)*uGlow;
       gl_FragColor=vec4(col,1.);
     }`,
   });
@@ -92,7 +98,7 @@ export function strandGeometry(curve, { strands = 26, seg = 150, radius = .2, se
 export function strandMaterial(color, { width = .013, gain = 1 } = {}){
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: shared.uTime, uColor: { value: new THREE.Color(color) }, uProgress: { value: 0 }, uHead: { value: 0 }, uDim: { value: 1 }, uWidth: { value: width }, uGain: { value: gain } },
+    uniforms: { uTime: shared.uTime, uInk: shared.uInk, uColor: { value: new THREE.Color(color) }, uProgress: { value: 0 }, uHead: { value: 0 }, uDim: { value: 1 }, uWidth: { value: width }, uGain: { value: gain } },
     vertexShader: /* glsl */`${NOISE}
     attribute vec3 aT; attribute vec4 aS; uniform float uTime,uWidth; varying vec3 vS; varying float vPh;
     void main(){
@@ -103,13 +109,13 @@ export function strandMaterial(color, { width = .013, gain = 1 } = {}){
       gl_Position=projectionMatrix*viewMatrix*vec4(p+S*aS.y*w,1.);
     }`,
     fragmentShader: /* glsl */`
-    uniform float uTime,uProgress,uHead,uDim,uGain; uniform vec3 uColor; varying vec3 vS; varying float vPh;
+    uniform float uTime,uProgress,uHead,uDim,uGain; uniform vec3 uColor,uInk; varying vec3 vS; varying float vPh;
     void main(){
       if(vS.x>uProgress) discard;
       float prof=1.-vS.y*vS.y; prof*=prof;
       float flow=.45+.55*sin(vS.x*23.-uTime*1.3+vPh*4.), pulse=pow(.5+.5*sin(vS.x*9.-uTime*.9+vPh),14.);
       float head=smoothstep(uProgress-.07,uProgress,vS.x)*uHead;
-      vec3 c=mix(vec3(.80,.89,1.),uColor,smoothstep(.05,.95,vS.x)*.62);
+      vec3 c=mix(uInk,uColor,smoothstep(.05,.95,vS.x)*.62);
       gl_FragColor=vec4(c*prof*vS.z*(.13+.24*flow+1.1*pulse+3.*head)*uGain*uDim,1.);
     }`,
   });
