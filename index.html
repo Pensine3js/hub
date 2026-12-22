@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-jet="2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -134,10 +134,7 @@ button{font-family:inherit;cursor:pointer}
 .foot a{color:var(--text-dim);text-decoration:none}
 .nogl-msg{display:none}
 body.nogl .nogl-msg{display:block;position:fixed;left:270px;top:120px;max-width:360px;font-size:13px;line-height:1.6;color:var(--text-dim)}
-.jets{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(10,11,15,.62);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(12px)}
-.jets a{padding:7px 14px;border-radius:9px;font-family:'Cormorant',serif;font-size:16px;line-height:1.1;color:rgba(236,232,222,.72);text-decoration:none;white-space:nowrap}
-.jets a:hover{color:#fff}.jets a:focus-visible{outline:2px solid #e8b04b}.jets a[aria-current]{background:rgba(255,255,255,.11);color:#fff}
-body.nogl .jets,body.nogl .hint,body.nogl .filters{display:none}
+body.nogl .hint,body.nogl .filters{display:none}
 
 @media (max-width:760px){
   .topbar{padding:10px 12px}
@@ -189,7 +186,6 @@ body.nogl .jets,body.nogl .hint,body.nogl .filters{display:none}
 <div class="intro" id="intro"><h1>La Pensine</h1><p>Saad's Lab — chaque projet est un souvenir</p></div>
 <div class="toast" id="toast"></div>
 <div class="veil" id="veil"></div>
-<nav class="jets" aria-label="Choix de l’ambiance"><a href="?jet=0">Crypte</a><a href="?jet=1">I · L’Empyrée</a><a href="?jet=2">II · Les Eaux</a></nav>
 <div class="hint">Glisser pour tourner · Molette pour zoomer · Clic pour ouvrir · Double-clic pour plonger</div>
 <div class="foot">built with claude × curiosité</div>
 
@@ -327,7 +323,6 @@ const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, JET =
 /* en portrait, un objectif plus large pour garder les souvenirs dans le cadre */
 function setLens(){ camera.aspect = innerWidth/innerHeight; camera.fov = camera.aspect < 1 ? lerp(VISION.fov+28, VISION.fov, clamp((camera.aspect-.45)/.55, 0, 1)) : VISION.fov; camera.updateProjectionMatrix(); }
 setLens();
-document.querySelector(`.jets a[href="?jet=${JET}"]`)?.setAttribute('aria-current', 'page');
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = .045; controls.rotateSpeed = .55; controls.zoomSpeed = .7; controls.enablePan = false;
 controls.minDistance = 2.2; controls.maxDistance = VISION.reach + .2;

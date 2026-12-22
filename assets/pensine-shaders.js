@@ -63,6 +63,8 @@ export function liquidMaterial(){
         float wisp=pow(max(1.-abs(f-.5)*10.,0.),3.5)*.8, haze=smoothstep(.5,.85,f)*.10; float d=wisp+haze;
         glow+=tr*d*mix(uInk,uDeep,z); tr*=exp(-(.13+d*.55)); }
       float core=exp(-r*r*3.2);
+      if(uGalaxy>0.){ vec2 q=swirl(p+T.xz/max(-T.y,.35)*.4,1.3); float R=length(q)/uR, arm=.5+.5*cos(2.*atan(q.y,q.x)+log(R+.05)*5.2-uTime*.05), neb=fbm4(vec3(q*1.7,uTime*.03))/.94;   // bras de galaxie
+        arm=pow(arm,2.2)*smoothstep(1.,.25,R)*smoothstep(.25,.75,neb); glow=glow*(.16+.5*arm+.5*core)+mix(vec3(.05,.34,.44),vec3(.34,.20,.62),smoothstep(.35,.7,n3(vec3(q*.9,3.))))*arm*1.5+vec3(1.,.90,.74)*exp(-R*R*26.)*1.3; }
       if(uGalaxy>0.) for(int i=0;i<3;i++){ float z=.15+float(i)*.3; vec2 q=swirl(p+T.xz/max(-T.y,.35)*z,1.6)*(9.+float(i)*5.), c=floor(q); float k=h31(vec3(c,float(i)+3.)); vec2 o=vec2(h31(vec3(c,7.)),h31(vec3(c,11.)))*.6+.2;
         glow+=uGalaxy*smoothstep(.72,1.,k)*exp(-dot(fract(q)-o,fract(q)-o)*160.)*(.6+.4*sin(uTime*2.+k*80.))*mix(uInk,vec3(1.,.86,.66),h31(vec3(c,5.)))*(5.-float(i)); }
       vec3 body=glow*(.24+.72*core)*uGlow+vec3(.006,.012,.022);
@@ -144,4 +146,34 @@ export function orbMaterial(color, seed = 0){
       gl_FragColor=vec4(col,1.);
     }`,
   });
+}
+
+/* ── Fugitifs : des filaments très légers se dressent hors du liquide, hésitent, puis retombent ou se dissipent. Un seul appel de rendu. ── */
+export function fugitives(n = 15, fibres = 5, seg = 44){
+  const P = [], I = []; for (let i = 0; i <= seg; i++){ P.push(i / seg, -1, 0, i / seg, 1, 0); if (i < seg){ const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.instanceCount = n * fibres;
+  const F = [], K = []; for (let i = 0; i < n; i++){ const f = [Math.random(), Math.random(), Math.random(), Math.random()]; for (let k = 0; k < fibres; k++){ F.push(...f); K.push(k); } }   // chaque fugitif = une mèche de fibres
+  g.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(F), 4)); g.setAttribute('aK', new THREE.InstancedBufferAttribute(new Float32Array(K), 1));
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uInk: shared.uInk, uGlow: shared.uGlow },
+    vertexShader: /* glsl */`${NOISE}
+    attribute vec4 aF; attribute float aK; uniform float uTime; varying vec3 vL; float T,ID,FREE,H,RISE,LIFT; vec2 ROOT;
+    vec3 at(float u){
+      float y=u*H*RISE, s=ID*7.3+aF.w*40.; vec3 q=vec3(ROOT.x*.9,y*1.2-uTime*.28,s);
+      vec2 w=vec2(n3(q),n3(q+19.))-.5, w2=vec2(n3(q*2.7+5.),n3(q*2.7+31.))-.5; float curl=u*u*(5.+3.*aF.x)*(aF.y<.5?-1.:1.)+uTime*.35+s;
+      vec2 p=ROOT+(w*1.0+w2*.30)*u*(.35+RISE)+vec2(cos(curl),sin(curl))*.17*u*u*RISE;
+      float k=aK*2.4+s; p+=vec2(cos(k+u*2.2),sin(k+u*2.2))*(.006+.085*u*(.55+.45*sin(u*3.+k)))*RISE*min(aK,1.);
+      return vec3(p.x,.075+y-(.10*u*u*u*H)*(1.-RISE)+LIFT*(.5+u),p.y);
+    }
+    void main(){
+      float c=uTime/(8.+6.*aF.x)+aF.y*9.; ID=floor(c); T=fract(c); float h=h31(vec3(ID,aF.z*50.,1.)), h2=h31(vec3(ID,aF.z*50.,2.)); FREE=step(.62,h31(vec3(ID,aF.z*50.,3.)));
+      float a=h*6.2832+uTime*.05, r=.55+1.6*sqrt(h2); ROOT=vec2(cos(a),sin(a))*r; H=.60+.80*h*h2+.25*aF.w;
+      RISE=smoothstep(0.,.52,T)*(1.-.10*sin(T*40.)*smoothstep(.3,.5,T)*smoothstep(.7,.55,T))*mix(1.-smoothstep(.62,.98,T),1.,FREE); LIFT=FREE*pow(smoothstep(.55,1.,T),2.)*.75;
+      float u=position.x; vec3 p=at(u), t=normalize(at(u+.02)-at(u-.02)+1e-5), V=normalize(cameraPosition-p), S=normalize(cross(t,V)); float d=distance(cameraPosition,p);
+      float w0=(aK<.5?.0075:.0042)*(1.-.6*u), w=max(w0,d*.0008); float tail=mix(1.,smoothstep(LIFT*1.1-.25,LIFT*1.1+.1,u+.12),FREE);
+      vL=vec3(u,position.y,smoothstep(0.,.10,T)*smoothstep(1.,mix(.93,.66,FREE),T)*tail*w0/w);
+      gl_Position=projectionMatrix*viewMatrix*vec4(p+S*position.y*w,1.);
+    }`,
+    fragmentShader: /* glsl */`uniform vec3 uInk; uniform float uTime,uGlow; varying vec3 vL;
+    void main(){ float b=1.-vL.y*vL.y; float k=b*b*vL.z*smoothstep(0.,.16,vL.x)*pow(1.-vL.x,.8)*(.55+.45*sin(vL.x*11.-uTime*1.6)); gl_FragColor=vec4(mix(uInk,vec3(1.),.35)*k*.72*uGlow,1.); }` }));
+  m.frustumCulled = false; m.renderOrder = 4; return m;
 }

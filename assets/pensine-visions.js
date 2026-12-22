@@ -11,8 +11,8 @@ export const VISION = [
   { fov: 42, reach: 15.2, bloom: .62, home: null },
   { fov: 58, reach: 15.2, bloom: .62, el: .40, home: { dist: 14.8, y: 2.3, target: 4.5 }, moon: [.62, .52, .46], candle: [.85, .36, .13], glow: [2.1, 1.5, .84], shaft: .017, fog: .010,
     ink: [.95, .70, .38], deep: [.62, .26, .08], rune: [1, .66, .26], shade: [.88, .93, 1.14], light: [1.05, 1, .92] },
-  { fov: 50, reach: 25, bloom: .7, el: .27, home: { dist: 18.5, y: 2.9, target: 3.4 }, moon: [.20, .36, .50], candle: [1.5, .66, .22], glow: [.62, 1.5, 1.75], shaft: 0, fog: .006,
-    ink: [.46, .78, .92], deep: [.04, .22, .40], rune: [.36, .95, 1], shade: [.88, .99, 1.08], light: [1.02, 1, .98] },
+  { fov: 50, reach: 25, bloom: .7, el: .235, home: { dist: 18.5, y: 2.9, target: 3.4 }, moon: [.20, .36, .50], candle: [1.5, .66, .22], glow: [.62, 1.5, 1.75], shaft: 0, fog: .006,
+    ink: [.46, .78, .92], deep: [.04, .22, .40], runeGain: 2.6, rune: [.36, .95, 1], shade: [.88, .99, 1.08], light: [1.02, 1, .98] },
 ][JET];
 
 /* ── Ciels : fonction pure d'une direction, dans un repère où l'astre est toujours à l'azimut 0. ── */
@@ -52,18 +52,22 @@ vec3 heaven(vec3 d){
   vec2 P=polar(d); float r=P.x, a=P.y; const float R=.118;
   float y=max(d.y,0.); vec3 col=mix(vec3(.005,.026,.038),vec3(.0012,.003,.010),smoothstep(0.,.55,y));
   col+=vec3(.85,.30,.10)*exp(-y*22.)*.055*(.55+.9*n3(vec3(d.xz*3.,2.)))+vec3(.05,.20,.24)*exp(-y*9.)*.13;
+  col+=vec3(.10,.26,.31)*exp(-y*30.)*smoothstep(.35,.8,fbm3(vec3(d.xz*4.+uTime*.004,y*24.))/.875)*.32;   // nappes de brume sur l'horizon
   /* voie lactée */
   vec3 ax=normalize(vec3(.42,.55,.72)); float b=dot(d,ax); float neb=fbm4(d*3.1+fbm3(d*5.)*.9), band=exp(-b*b*9.); float dust=smoothstep(.42,.62,fbm4(d*6.3+9.));
   col+=mix(vec3(.035,.13,.17),vec3(.20,.17,.28),neb)*band*smoothstep(.30,.80,neb)*(1.-.75*dust)*.9;
   float st=stars(d,60.,.955)*1.3+stars(d,120.,.94)*.7+stars(d,210.,.90)*(.25+1.1*band)*(1.-.6*dust); col+=vec3(.80,.93,1.)*st*smoothstep(.0,.10,y);
   /* couronne */
-  float x=r/R; float n=n3(vec3(cos(a)*2.3,sin(a)*2.3,uTime*.03)), m=n3(vec3(cos(a)*7.,sin(a)*7.,uTime*.05+4.)), hh=n3(vec3(cos(a)*26.,sin(a)*26.,log(x+.01)*1.2)), eq=pow(abs(cos(a)),2.);
-  float o=max(x-1.,0.), len=.34+.85*eq*n+.55*m*m; float cor=exp(-o/len*1.15)*(.42+.58*hh)*(.55+.75*m); 
+  float x=r/R, o=max(x-1.,0.);
+  /* grands jets courbés à l'équateur, plumes fines aux pôles : la structure d'une vraie couronne */
+  float g=a+(n3(vec3(cos(a)*1.6,sin(a)*1.6,o*.5+2.))-.5)*.42*min(o,1.6); vec2 e=vec2(cos(g),sin(g)); float eq=e.x*e.x;
+  float n=n3(vec3(e*1.7,uTime*.02)), m=n3(vec3(e*6.,uTime*.03+4.)), hh=.6*n3(vec3(e*21.,o*.8))+.4*n3(vec3(e*55.,o*1.1+7.));
+  float helm=smoothstep(.34,.80,n)*(.25+.75*eq), cor=(exp(-o*3.4)*.85+helm*exp(-o/(.42+.75*eq))*.60+m*m*exp(-o*1.5)*.30)*(.34+.9*hh); 
   float out1=step(1.,x); col*=mix(0.,1.,smoothstep(.985,1.01,x));
   float edge=smoothstep(.988,1.006,x);
   col+=edge*(vec3(.62,.90,1.)*cor*.95+vec3(1.,.96,.88)*exp(-o*17.)*3.2+vec3(1.,.28,.20)*exp(-o*70.)*2.*m+vec3(.16,.42,.52)*exp(-o*.75)*.075);
   /* anneau de diamant */
-  float da=2.2+uTime*.012; vec2 bd=vec2(cos(a),sin(a))*x-vec2(cos(da),sin(da))*1.005; float bl=dot(bd,bd); col+=vec3(1.,.95,.86)*(exp(-bl*900.)*26.+exp(-sqrt(bl)*9.)*.9);
+  const float da=2.2; vec2 bd=vec2(cos(a),sin(a))*x-vec2(cos(da),sin(da))*1.005; float bl=dot(bd,bd); col+=vec3(1.,.95,.86)*(exp(-bl*900.)*26.+exp(-sqrt(bl)*9.)*.9);
   /* halo de 22 degrés */
   float hl=(r-.50)/.018; col+=mix(vec3(1.,.72,.5),vec3(.5,.85,1.),smoothstep(-1.,1.,hl))*exp(-hl*hl)*.014*(.5+n);
   return max(col,0.);
@@ -81,7 +85,7 @@ export function bakeSky(renderer, crypt){
         ${JET === 1 ? 'vec3 c=textureLod(uCrypt,vU,0.).rgb*vec3(1.15,.82,.52); vec3 h=min(heaven(d),vec3(9.)); gl_FragColor=vec4(mix(c,h,smoothstep(.16,.30,d.y)),1.);'
     : 'vec3 h=min(heaven(vec3(d.x,abs(d.y),d.z)),vec3(14.)); gl_FragColor=vec4(d.y<0.?h*.35:h,1.);'} }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(); q.frustumCulled = false; s.add(q);
-  renderer.setRenderTarget(rt); renderer.render(s, new THREE.Camera()); renderer.setRenderTarget(null); m.dispose(); q.geometry.dispose(); crypt.dispose();
+  renderer.setRenderTarget(rt); renderer.render(s, new THREE.Camera()); renderer.setRenderTarget(null); m.dispose(); q.geometry.dispose(); crypt?.dispose();
   rt.texture.mapping = THREE.EquirectangularReflectionMapping; return rt.texture;
 }
 
@@ -138,8 +142,9 @@ export function buildVision(reflect, floorY){
           float F=.05+.95*pow(1.-max(dot(normalize(N),V),0.),4.);
           vec2 ruv=vRP.xy/vRP.w+N.xz*vec2(.10,.22)*min(1.,9./D+.25); vec3 rf=vec3(0.); for(int i=0;i<4;i++){ float a=float(i)*1.5708+ign(gl_FragCoord.xy)*1.5708; rf+=textureLod(uRefl,ruv+vec2(cos(a)*.0012,sin(a)*.0045),1.2).rgb; } rf*=.25;
           vec2 q=p-V.xz/max(V.y,.22)*.35+N.xz*.55; float sg=sig(q,8.35,.85,64.,.05)+.7*sig(q,11.6,1.1,64.,-.035)+.45*sig(q,16.2,1.5,64.,.02);
-          float pul=.45+.55*sin(uTime*.35-r*.5); vec3 deep=vec3(.0012,.0060,.0085)+vec3(.10,.62,.74)*sg*(.10+.20*pul)*uGlow*smoothstep(30.,9.,r);
-          deep+=vec3(.02,.13,.16)*exp(-max(r-6.,0.)*.55)*uGlow*.5;
+          /* onde de lumière : toutes les 18 s, elle part de la vasque et réveille les sceaux */
+          float wv=mod(uTime,18.)*3.0, fr=exp(-pow((r-5.-wv)/(1.0+wv*.05),2.))*exp(-wv*.055)*smoothstep(0.,2.,wv); float pul=.35+.35*sin(uTime*.35-r*.5)+4.5*fr; vec3 deep=vec3(.0012,.0060,.0085)+vec3(.10,.62,.74)*sg*(.10+.20*pul)*uGlow*smoothstep(30.,9.,r);
+          deep+=vec3(.02,.13,.16)*exp(-max(r-6.,0.)*.55)*uGlow*.5+vec3(.03,.20,.25)*fr*(.5+N.x*3.);
           vec3 col=deep*(1.-F)+rf*(.16+.84*F); float hz=smoothstep(60.,420.,D); col=mix(col,vec3(.010,.030,.038),hz*.25); gl_FragColor=vec4(col,1.); }` }));
     water.position.y = floorY + .03; g.add(water); noReflect.push(water);
 
@@ -155,8 +160,12 @@ export function buildVision(reflect, floorY){
     rings.frustumCulled = false; rings.renderOrder = 5; g.add(rings);
   }
 
+  /* le reflet lit le ciel déjà cuit : inutile de recalculer l'éclipse deux fois par image */
+  const cheap = JET === 2 && new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uEnv: shared.uEnv, uSkyA: A }, vertexShader: dome.material.vertexShader,
+    fragmentShader: 'uniform sampler2D uEnv; uniform float uSkyA; varying vec3 vW; void main(){ vec3 d=normalize(vW-cameraPosition); gl_FragColor=vec4(textureLod(uEnv,vec2((atan(d.z,d.x)-uSkyA)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5),0.).rgb,1.); }' });
+  const full = dome.material;
   let init = false; const dir = new V3();
-  return { group: g, noReflect, uPx,
+  return { group: g, noReflect, uPx, mirror(on){ if (cheap) dome.material = on ? cheap : full; },
     /* l'astre reste face au visiteur, avec un temps de retard : le ciel semble répondre au regard */
     update(cam, target, dt, scene){ if (water) water.position.set(cam.position.x, water.position.y, cam.position.z); dir.subVectors(target, cam.position); if (Math.hypot(dir.x, dir.z) < .4) return; const a = Math.atan2(dir.z, dir.x); let d = a - A.value; d = Math.atan2(Math.sin(d), Math.cos(d));
       A.value += init ? d * (1 - Math.exp(-dt * 1.1)) : d; init = true; scene.environmentRotation.y = -A.value; } };

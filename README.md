@@ -31,12 +31,11 @@ Pour un brouillon rapide : `PENSINE_Q=0.5 PENSINE_LQ=0.5 PENSINE_SPP=0.3`. L'ét
 
 `pensine.glb` contient un seul secteur de chaque élément : la page le répète en cercle (bassin × 3, sol et travées × 12).
 
-## Les deux jets mystiques
+## Les ambiances
 
-Le sélecteur en bas de page (ou l'adresse) change d'ambiance :
+`index.html` s'ouvre sur **Les Eaux primordiales** (`<html data-jet="2">`). Les autres restent accessibles par l'adresse :
 
-- `http://localhost:8000/?jet=1` : **L'Empyrée**, la crypte en ruine ouverte sur une rose céleste.
-- `http://localhost:8000/?jet=2` : **Les Eaux primordiales**, la vasque sur une mer noire, sous une éclipse totale.
-- `http://localhost:8000/` : la crypte d'origine.
+- `?jet=1` : L'Empyrée, la crypte en ruine ouverte sur une rose céleste.
+- `?jet=0` : la crypte d'origine.
 
-Pour en faire l'ambiance par défaut : `<html lang="fr" data-jet="1">` dans `index.html`. Palettes, cadrages et ciels sont dans `assets/pensine-visions.js`.
+Palettes, cadrages et ciels sont dans `assets/pensine-visions.js`. Les filaments qui tentent de s'échapper du liquide sont dans `fugitives()` (`assets/pensine-shaders.js`). Les murs (`crypte.glb`, `crypte.hdr`, `bay_light.ktx2`) ne sont téléchargés que pour les deux autres ambiances.

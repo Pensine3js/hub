@@ -36,6 +36,10 @@ if (isMainThread){
   const tx = n => doc.createTexture(n).setMimeType('image/ktx2').setImage(new Uint8Array(fs.readFileSync(`${TMP}/${n}.ktx2`)));
   for (const m of doc.getRoot().listMaterials()) if (['basin', 'floor', 'bay'].includes(m.getName())){ const n = m.getName(), orm = tx(n + '_orm');
     m.setBaseColorFactor([1, 1, 1, 1]).setMetallicFactor(1).setRoughnessFactor(1).setBaseColorTexture(tx(n + '_base')).setNormalTexture(tx(n + '_normal')).setMetallicRoughnessTexture(orm).setOcclusionTexture(orm); }
-  await io.write(`${OUT}/pensine.glb`, doc);
+  /* deux fichiers : la vasque et son estrade d'un côté, les murs de la crypte de l'autre (chargés seulement si on les voit) */
+  const { cloneDocument, prune } = await import('@gltf-transform/functions'), WALLS = ['bay', 'pane'];
+  for (const [file, keep] of [['pensine', n => !WALLS.includes(n)], ['crypte', n => WALLS.includes(n)]]){
+    const d = cloneDocument(doc); for (const n of d.getRoot().listNodes()) if (n.getMesh() && !keep(n.getName())) n.dispose();
+    await d.transform(prune({ keepAttributes: true })); await io.write(`${OUT}/${file}.glb`, d); }
   for (const f of fs.readdirSync(OUT)) console.log(f, (fs.statSync(`${OUT}/${f}`).size / 1024 | 0) + ' Ko');
 }
